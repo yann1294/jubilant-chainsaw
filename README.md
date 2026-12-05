@@ -31,12 +31,13 @@ npm run build
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home and inspection offer |
+| `/` | Home, inspection offer, FAQs, reviews, and visit request form |
 | `/about/` | Business and service process |
 | `/services/` | Services and estimated price ranges |
 | `/areas/` | Neighbourhoods served |
-| `/reviews/` | Customer feedback shown on the site |
-| `/faq/` | Common questions |
+| `/contact/` | Phone, WhatsApp, email, service area, and hours |
+| `/reviews/` | Direct link to reviews, which also appear on the home page |
+| `/faq/` | Direct link to FAQs, which also appear on the home page |
 | `/book/` | Visit request form |
 | `/privacy/` | Privacy notice |
 | `/warranty/` | Replacement-parts warranty |
@@ -46,7 +47,7 @@ The header switches between English and Tamil. The choice is stored as `sv-lang`
 
 ## Booking flow
 
-The booking page asks for a name, mobile number, neighbourhood, brand, and service. Symptoms, machine details, issue notes, date, and visit window are optional. It asks for a neighbourhood at this stage; the business can request the exact address during follow-up. Available windows are calculated in `Asia/Kolkata`, and windows that have already started today are hidden. The customer can also choose **No preference**.
+The booking form on the home page and `/book/` asks for a name, mobile number, neighbourhood, brand, and service. Symptoms, machine details, issue notes, date, and visit window are optional. It asks for a neighbourhood at this stage; the business can request the exact address during follow-up. Available windows are calculated in `Asia/Kolkata`, and windows that have already started today are hidden. The customer can also choose **No preference**.
 
 Service cards, area links, and brand links can preselect the form using `service`, `area`, and `brand` query parameters. The site does not put customer-entered details in internal page URLs.
 
@@ -80,4 +81,4 @@ When changing business details, update `app/facts.mjs` first and review the poli
 
 ## Publishing boundaries
 
-This repository produces files for static hosting; building it does not deploy them. Verify all ten routes on the chosen host, including direct page loads and English/Tamil behavior on desktop and mobile. Complete the live delivery checklist and owner decisions before launch. The project deliberately does not include a server-side booking API, staff dashboard, or payments.
+This repository produces files for static hosting; building it does not deploy them. Verify all eleven routes on the chosen host, including direct page loads and English/Tamil behavior on desktop and mobile. Complete the live delivery checklist and owner decisions before launch. The project deliberately does not include a server-side booking API, staff dashboard, or payments.

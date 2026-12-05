@@ -1,6 +1,6 @@
 # Sri Vishnu feature roadmap
 
-The site currently exports ten static pages. FormSubmit is configured to forward requests by email, while WhatsApp opens a prepared message. Neither method reserves a time slot or maintains a job history. Live delivery still needs owner verification.
+The site currently exports eleven static pages. FormSubmit is configured to forward requests by email, while WhatsApp opens a prepared message. Neither method reserves a time slot or maintains a job history. Live delivery still needs owner verification.
 
 | Stage | Feature | Completion check |
 |---|---|---|
