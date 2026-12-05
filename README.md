@@ -1,0 +1,1 @@
+Use Node 22. Run npm ci and npm run dev. For production run npm run build and serve out/ at the domain root. The included out/ is ready for static hosting. Activate FormSubmit for the business inbox and verify delivery on the deployed domain before launch.
