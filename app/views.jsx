@@ -31,22 +31,24 @@ import {
   Sun,
 } from "lucide-react";
 import data from "./data.json";
+import { business } from "./facts.mjs";
+export { Book } from "./booking";
 const areas =
   "Tambaram East,Tambaram West,Sembakkam,Selaiyur,Chromepet,Medavakkam,Velachery,Pallikaranai,Camp Road,Chitlapakkam,Madipakkam,Adambakkam,Nanganallur,Kovilambakkam,Nanmangalam,Perumbakkam,Urapakkam,Guduvanchery,OMR,ECR".split(
     ",",
   );
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
 const rates = [
-  "199",
+  String(business.inspectionFee),
   "350–550",
   "800–1,500+",
   "700–850",
   "900–1,100",
   "350–450",
 ];
-const mail = "manivishnubosch@gmail.com",
-  wa = "https://wa.me/918124302848?text=",
-  tel = "tel:+918124302848";
+const mail = business.email,
+  wa = business.whatsapp + "?text=",
+  tel = `tel:+91${business.phone}`;
 function Chat() {
   return (
     <svg
@@ -67,6 +69,7 @@ function Chat() {
   );
 }
 const Context = createContext(null);
+export const useSite = () => useContext(Context);
 export function Shell({ children }) {
   const path = usePathname();
   const [ta, T] = useState(false),
@@ -84,7 +87,7 @@ export function Shell({ children }) {
     k = (x) => data[+ta][x] || data[0][x],
     name = (i) => k("srv_" + (i + 1) + "_t");
   const place = t("South Chennai", "தென் சென்னை"),
-    hours = t("Every day, 9:00 AM – 7:00 PM", "தினமும் காலை 9:00 – மாலை 7:00"),
+    hours = t(`Every day, ${business.hours.open}:00 AM – 7:00 PM`, "தினமும் காலை 9:00 – மாலை 7:00"),
     book = t("Book a visit", "முன்பதிவு");
   const links = ["about", "services", "areas", "reviews", "faq"].map(
     (id, i) => (
@@ -117,7 +120,7 @@ export function Shell({ children }) {
     <>
       <a className="btn red" href={tel}>
         <Phone size={19} />
-        {t("Call", "அழைக்க")} 81243 02848
+        {t("Call", "அழைக்க")} {business.phone}
       </a>
       <a
         className="btn outline"
@@ -190,14 +193,15 @@ export function Shell({ children }) {
           <div>
             {hours}
             <br />
-            <a href={tel}>8124302848</a> ·{" "}
-            <a href="tel:+917094102848">7094102848</a>
+            <a href={tel}>{business.phone}</a> ·{" "}
+            <a href={`tel:+91${business.alternatePhone}`}>{business.alternatePhone}</a>
           </div>
           <div>
             <a href={"mailto:" + mail}>{mail}</a>
             <br />
-            <a href="https://wa.me/918124302848">WhatsApp · 8124302848</a>
+            <a href={business.whatsapp}>WhatsApp · {business.phone}</a>
           </div>
+          <div className="footer-policies"><a href="/privacy/">{t("Privacy", "தனியுரிமை")}</a><a href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</a><a href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</a></div>
         </div>
       </footer>
       <div className="mobile">{actions}</div>
@@ -227,11 +231,11 @@ export function Home() {
           <h1>
             {ta ? (
               <>
-                வாஷிங் மெஷின் பழுதுபார்ப்பு & ஆழ்ந்த சுத்தம் <em>அன்றே.</em>
+                வாஷிங் மெஷின் பழுதுபார்ப்பு & ஆழ்ந்த சுத்தம் <em>வீட்டிலேயே.</em>
               </>
             ) : (
               <>
-                <em>Same-day</em> washing
+                <em>Doorstep</em> washing
                 <br className="wide" /> machine repair &
                 <br className="wide" /> deep cleaning
                 <span className="accent">.</span>
@@ -250,9 +254,9 @@ export function Home() {
             {t("Alternate number", "மற்றொரு எண்")}{" "}
             <a
               className="font-semibold underline underline-offset-4 ml-1"
-              href="tel:+917094102848"
+              href={`tel:+91${business.alternatePhone}`}
             >
-              70941 02848
+              {business.alternatePhone}
             </a>
           </div>
         </div>
@@ -268,7 +272,7 @@ export function Home() {
               <Tag />
             </div>
             <div>
-              <b>₹199</b> {t("Doorstep inspection", "பரிசோதனை")}
+              <b>₹{business.inspectionFee}</b> {t("Doorstep inspection", "பரிசோதனை")}
               <small>
                 {t(
                   "Fully waived when you choose repair",
@@ -278,6 +282,7 @@ export function Home() {
             </div>
             <ArrowUpRight size={18} />
           </a>
+          <Link className="policy-link" href="/service-terms/">{t("Inspection and pricing terms", "ஆய்வு மற்றும் விலை விதிமுறைகள்")}</Link>
         </div>
       </div>
       <div className="band">
@@ -288,16 +293,16 @@ export function Home() {
               <div>
                 {t(
                   [
-                    "1-year warranty",
-                    "100% genuine spares",
+                    `${business.warrantyYears}-year warranty`,
+                    "Replacement parts",
                     "Upfront quotes",
-                    "Same-day visits",
+                    "Visit by confirmation",
                   ][i],
                   [
                     "ஓராண்டு உத்தரவாதம்",
-                    "அசல் பாகங்கள்",
+                    "மாற்றுப் பாகங்கள்",
                     "முன்கூட்டிய விலை",
-                    "அன்றே சேவை",
+                    "உறுதிசெய்த வருகை",
                   ][i],
                 )}
                 <small>
@@ -306,13 +311,13 @@ export function Home() {
                       "On replaced parts",
                       "Matched to your model",
                       "Before work begins",
-                      "At your doorstep",
+                      "Time confirmed with you",
                     ][i],
                     [
                       "மாற்றிய பாகங்களுக்கு",
                       "மாடலுக்கு ஏற்ப",
                       "பணி தொடங்கும் முன்",
-                      "உங்கள் வீட்டில்",
+                      "நேரம் உறுதிசெய்யப்படும்",
                     ][i],
                   )}
                 </small>
@@ -384,8 +389,8 @@ export function About() {
           {t(
             [
               "Tell us your machine model and the problem. We’ll confirm a visit time.",
-              "We inspect the machine at home for ₹199 and quote labour and parts separately.",
-              "Approve the repair and we waive the inspection fee. Replaced parts carry a one-year warranty.",
+              `We inspect the machine at home for ₹${business.inspectionFee} and quote labour and parts separately.`,
+              `Approve the repair and we waive the inspection fee. Replaced parts carry a ${business.warrantyYears}-year warranty.`,
             ],
             [
               "மாடலையும் பிரச்சினையையும் தெரிவிக்கவும். நேரத்தை உறுதி செய்வோம்.",
@@ -411,16 +416,16 @@ export function About() {
               <div>
                 {t(
                   [
-                    "1-year warranty",
-                    "100% genuine spares",
+                    `${business.warrantyYears}-year warranty`,
+                    "Replacement parts",
                     "Upfront quotes",
-                    "Same-day visits",
+                    "Visit by confirmation",
                   ][i],
                   [
                     "ஓராண்டு உத்தரவாதம்",
-                    "அசல் பாகங்கள்",
+                    "மாற்றுப் பாகங்கள்",
                     "முன்கூட்டிய விலை",
-                    "அன்றே சேவை",
+                    "உறுதிசெய்த வருகை",
                   ][i],
                 )}
                 <small>
@@ -429,13 +434,13 @@ export function About() {
                       "On replaced parts",
                       "Matched to your model",
                       "Before work begins",
-                      "At your doorstep",
+                      "Time confirmed with you",
                     ][i],
                     [
                       "மாற்றிய பாகங்களுக்கு",
                       "மாடலுக்கு ஏற்ப",
                       "பணி தொடங்கும் முன்",
-                      "உங்கள் வீட்டில்",
+                      "நேரம் உறுதிசெய்யப்படும்",
                     ][i],
                   )}
                 </small>
@@ -522,8 +527,8 @@ export function Services() {
         <h1>{t("What does your machine need?", "எந்த சேவை தேவை?")}</h1>
         <p>
           {t(
-            "We fix spin, noise and drainage issues at home. Spare parts are billed separately at manufacturer rates.",
-            "சுழற்சி, சத்தம், வடிகால் பிரச்சினைகளை வீட்டிலேயே சரிசெய்வோம். உதிரி பாகங்களுக்குத் தனிக் கட்டணம்.",
+            "We fix spin, noise and drainage issues at home. Labour and replacement parts are quoted separately before work begins. Published ranges are estimates.",
+            "சுழற்சி, சத்தம், வடிகால் பிரச்சினைகளை வீட்டிலேயே சரிசெய்வோம். பணி தொடங்கும்முன் கூலி மற்றும் மாற்றுப் பாகங்களுக்குத் தனித்தனி விலை கூறப்படும். இங்குள்ள விலைகள் மதிப்பீடுகள்.",
           )}
         </p>
         <div className="cards">
@@ -631,15 +636,15 @@ export function Faq() {
   );
   const answers = t(
     [
-      "₹199. We waive the entire fee when you go ahead with the repair.",
-      "All replaced spare parts carry a one-year warranty.",
-      "Typically within 60–120 minutes of booking, depending on location and availability. We confirm the time with you.",
+      `₹${business.inspectionFee}. We waive the entire fee when you go ahead with the repair.`,
+      `Replaced spare parts carry a ${business.warrantyYears}-year warranty.`,
+      "A requested visit time needs our confirmation. Call us if your request is urgent.",
       "Yes. We check drainage, drum balance, door locks and water supply. The meaning of a code depends on your model.",
     ],
     [
-      "₹199. பழுது பார்த்தால் கட்டணம் முழுமையாகத் தள்ளுபடி செய்யப்படும்.",
+      `₹${business.inspectionFee}. பழுது பார்த்தால் கட்டணம் முழுமையாகத் தள்ளுபடி செய்யப்படும்.`,
       "மாற்றப்படும் அனைத்து உதிரி பாகங்களுக்கும் ஓராண்டு உத்தரவாதம்.",
-      "பொதுவாக 60–120 நிமிடங்களில். நேரத்தை உறுதி செய்வோம்.",
+      "நீங்கள் விரும்பும் வருகை நேரத்தை நாங்கள் உறுதிசெய்ய வேண்டும். அவசரம் என்றால் அழைக்கவும்.",
       "ஆம். மாடலுக்கு ஏற்ப வடிகால், கதவு, நீர் வரத்து மற்றும் சமநிலையைச் சோதிப்போம்.",
     ],
   );
@@ -668,191 +673,6 @@ export function Faq() {
           {book}
           <ArrowUpRight />
         </Link>
-      </div>
-    </>
-  );
-}
-
-export function Book() {
-  const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
-  const [service, S] = useState(""),
-    [area, A] = useState(""),
-    [result, R] = useState(""),
-    [busy, B] = useState(false);
-
-  const [brand, setBrand] = useState("");
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    if (areas.includes(q.get("area"))) A(q.get("area"));
-    if ([...brands, "Other"].includes(q.get("brand"))) setBrand(q.get("brand"));
-    if (rates.some((_, i) => String(i) === q.get("service")))
-      S(q.get("service"));
-  }, []);
-  async function submit(e) {
-    e.preventDefault();
-    const fields = Object.fromEntries(new FormData(e.currentTarget));
-    fields.Service = data[0]["srv_" + (+service + 1) + "_t"];
-    const msg = encodeURIComponent(
-      "Sri Vishnu service request\n" +
-        Object.entries(fields)
-          .map(([a, b]) => a + ": " + b)
-          .join("\n"),
-    );
-    const mode = e.nativeEvent.submitter?.value;
-    if (mode === "chat" || mode === "mail") {
-      location.href =
-        mode === "chat"
-          ? wa + msg
-          : "mailto:" + mail + "?subject=Service%20request&body=" + msg;
-      return;
-    }
-    B(true);
-    R("");
-    try {
-      const res = await fetch("https://formsubmit.co/ajax/" + mail, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(fields),
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok || String((await res.json()).success) !== "true")
-        throw Error();
-      R("ok");
-    } catch {
-      R("error");
-    } finally {
-      B(false);
-    }
-  }
-
-  return (
-    <>
-      {" "}
-      <div className="band">
-        <section className="wrap split" id="book">
-          <div>
-            <label>{place}</label>
-            <h1>{k("book_title")}</h1>
-            <p>
-              {t(
-                "Tell us what went wrong. We’ll contact you to confirm your visit.",
-                "பிரச்சினையைத் தெரிவிக்கவும். நேரத்தை உறுதிசெய்ய உங்களைத் தொடர்புகொள்வோம்.",
-              )}
-            </p>
-          </div>
-          <form
-            onSubmit={submit}
-            onChange={() => R("")}
-            className="grid sm:grid-cols-2 gap-4"
-          >
-            {["Name", "Phone", "Area", "Brand", "Service", "Date", "Issue"].map(
-              (n, i) => (
-                <div className={i === 6 ? "sm:col-span-2" : ""} key={n}>
-                  <label htmlFor={n}>
-                    {k("lbl_" + n.toLowerCase())}
-                    {i < 5 ? " *" : ""}
-                  </label>
-                  {i === 6 ? (
-                    <textarea name={n} id={n} />
-                  ) : i >= 2 && i <= 4 ? (
-                    <select
-                      name={n}
-                      id={n}
-                      required
-                      value={i === 2 ? area : i === 4 ? service : brand}
-                      onChange={(e) =>
-                        i === 2
-                          ? A(e.target.value)
-                          : i === 4
-                            ? S(e.target.value)
-                            : setBrand(e.target.value)
-                      }
-                    >
-                      <option value="">{t("Select", "தேர்வு செய்க")}</option>
-                      {(i === 2
-                        ? areas
-                        : i === 3
-                          ? [...brands, "Other"]
-                          : rates
-                      ).map((v, j) => (
-                        <option key={v} value={i === 4 ? j : v}>
-                          {i === 4 ? name(j) : v}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      required={i < 2}
-                      type={i === 1 ? "tel" : "text"}
-                      pattern={
-                        i === 1
-                          ? "[6-9][0-9]{9}"
-                          : i === 0
-                            ? ".*\\S.*"
-                            : undefined
-                      }
-                      placeholder={i === 1 ? "8124302848" : undefined}
-                      name={n}
-                      id={n}
-                    />
-                  )}
-                </div>
-              ),
-            )}
-            <label className="sm:col-span-2">
-              {t("Machine type", "மெஷின் வகை")}
-              <select name="Machine">
-                <option value="">—</option>
-                {[
-                  "Front-load",
-                  "Top-load",
-                  "Semi-automatic",
-                  "Washer-dryer",
-                ].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
-            <div className="sm:col-span-2">
-              <p className="text-sm">
-                {t(
-                  "Send your details by email through FormSubmit, or open WhatsApp and send the prepared message.",
-                  "FormSubmit மூலம் மின்னஞ்சல் அனுப்பவும் அல்லது WhatsApp செய்தியைத் திறந்து அனுப்பவும்.",
-                )}
-              </p>
-              <div className="flex flex-wrap gap-3 my-4">
-                <button disabled={busy} className="btn red">
-                  {busy ? "…" : t("Send request", "அனுப்பு")}
-                </button>
-                <button value="chat" className="btn outline">
-                  <Chat />
-                  WhatsApp
-                </button>
-              </div>
-              <div role="status">
-                {result === "ok"
-                  ? t(
-                      "Request submitted. Please wait for confirmation.",
-                      "கோரிக்கை அனுப்பப்பட்டது. உறுதிப்படுத்தலுக்குக் காத்திருக்கவும்.",
-                    )
-                  : result && (
-                      <>
-                        {t(
-                          "Delivery unconfirmed. Try WhatsApp or ",
-                          "அனுப்பியதை உறுதி செய்ய முடியவில்லை. ",
-                        )}
-                        <button className="underline" value="mail">
-                          {t("open your email app", "மின்னஞ்சலைத் திறக்கவும்")}
-                        </button>
-                      </>
-                    )}
-              </div>
-            </div>
-          </form>
-        </section>
       </div>
     </>
   );
