@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useContext, createContext } from "react";
+import { useState, useEffect, useContext, createContext, useRef } from "react";
 import {
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Phone,
   MapPin,
   Clock,
@@ -600,20 +602,65 @@ export function Areas() {
 
 export function Reviews({ asPage = true }) {
   const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
+  const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState("next");
+  const touchStart = useRef(null);
+  const count = data[2].length;
+  const show = (index, movement) => {
+    setDirection(movement);
+    setActive((index + count) % count);
+  };
 
   return (
     <>
       {" "}
       <section className="wrap" id="reviews">
         {asPage ? <h1>{k("rev_title")}</h1> : <h2>{k("rev_title")}</h2>}
-        <div className="cards">
-          {data[2].map((a, i) => (
-            <blockquote lang="en" className="card" key={a}>
-              <p>{k("rev_" + (i + 1) + "_text")}</p>
-              <b className="mt-auto pt-5">{a}</b>
-            </blockquote>
-          ))}
-        </div>
+        {asPage ? (
+          <div className="cards">
+            {data[2].map((a, i) => (
+              <blockquote lang="en" className="card" key={a}>
+                <p>{k("rev_" + (i + 1) + "_text")}</p>
+                <b className="mt-auto pt-5">{a}</b>
+              </blockquote>
+            ))}
+          </div>
+        ) : (
+          <div
+            className="review-slider"
+            role="region"
+            aria-label={t("Customer testimonials", "வாடிக்கையாளர் கருத்துகள்")}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") { event.preventDefault(); show(active - 1, "previous"); }
+              if (event.key === "ArrowRight") { event.preventDefault(); show(active + 1, "next"); }
+            }}
+            onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+            onTouchEnd={(event) => {
+              if (!touchStart.current) return;
+              const dx = event.changedTouches[0].clientX - touchStart.current.x;
+              const dy = event.changedTouches[0].clientY - touchStart.current.y;
+              if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1), dx < 0 ? "next" : "previous");
+              touchStart.current = null;
+            }}
+          >
+            <div className="review-slide" aria-live="polite" aria-atomic="true">
+              <blockquote lang="en" className={`card review-card review-enter-${direction}`} key={active}>
+                <span className="review-mark" aria-hidden="true">“</span>
+                <p>{k("rev_" + (active + 1) + "_text")}</p>
+                <b>{data[2][active]}</b>
+              </blockquote>
+            </div>
+            <div className="review-controls">
+              <button type="button" className="review-arrow" onClick={() => show(active - 1, "previous")} aria-label={t("Previous testimonial", "முந்தைய கருத்து")}><ChevronLeft aria-hidden="true" /></button>
+              <div className="review-dots" aria-label={t("Choose a testimonial", "கருத்தைத் தேர்ந்தெடுக்கவும்")}>
+                {data[2].map((person, index) => <button type="button" key={person} className="review-dot" aria-label={t(`Show testimonial ${index + 1}`, `கருத்து ${index + 1}-ஐக் காட்டு`)} aria-pressed={index === active} onClick={() => show(index, index < active ? "previous" : "next")} />)}
+              </div>
+              <span className="review-count" aria-hidden="true">{active + 1} / {count}</span>
+              <button type="button" className="review-arrow" onClick={() => show(active + 1, "next")} aria-label={t("Next testimonial", "அடுத்த கருத்து")}><ChevronRight aria-hidden="true" /></button>
+            </div>
+          </div>
+        )}
       </section>
       {asPage && <div className="wrap pb-12">
         <Link className="btn red w-fit" href="/book/">

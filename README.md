@@ -31,7 +31,7 @@ npm run build
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home, inspection offer, FAQs, reviews, and visit request form |
+| `/` | Home, inspection offer, FAQs, testimonial slider, and visit request form |
 | `/about/` | Business and service process |
 | `/services/` | Services and estimated price ranges |
 | `/areas/` | Neighbourhoods served |
