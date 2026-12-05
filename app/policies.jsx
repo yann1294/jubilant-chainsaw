@@ -5,7 +5,7 @@ import { useSite } from "./views";
 
 function Contact() {
   const { t } = useSite();
-  return <div className="policy-contact"><h2>{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</h2><p>{t("Questions, changes, cancellations or help with a request?", "கேள்விகள், மாற்றங்கள், ரத்துசெய்தல் அல்லது உதவி தேவையா?")}</p><p><a href={`tel:+91${business.phone}`}>{t("Call", "அழைக்க")}: {business.phone}</a> · <a href={business.whatsapp}>WhatsApp: {business.phone}</a> · <a href={`mailto:${business.email}`}>{business.email}</a></p></div>;
+  return <div className="policy-contact"><h2>{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</h2><p>{t("Questions, changes, cancellations or help with a request?", "கேள்விகள், மாற்றங்கள், ரத்துசெய்தல் அல்லது உதவி தேவையா?")}</p><p><a href={`tel:+91${business.phone}`}>{t("Call", "அழைக்க")}: {business.phone}</a> · <a href={business.whatsapp}>WhatsApp: {business.phone}</a> · <a href={`mailto:${business.email}`}>{business.email}</a></p><p><Link href="/contact/">{t("All contact options", "அனைத்து தொடர்பு வழிகளும்")}</Link></p></div>;
 }
 
 export function Policy({ kind }) {

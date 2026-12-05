@@ -89,7 +89,7 @@ export function Shell({ children }) {
   const place = t("South Chennai", "தென் சென்னை"),
     hours = t(`Every day, ${business.hours.open}:00 AM – 7:00 PM`, "தினமும் காலை 9:00 – மாலை 7:00"),
     book = t("Book a visit", "முன்பதிவு");
-  const links = ["about", "services", "areas", "reviews", "faq"].map(
+  const links = ["about", "services", "areas", "contact"].map(
     (id, i) => (
       <Link
         key={id}
@@ -102,15 +102,13 @@ export function Shell({ children }) {
             "About us",
             "Services & pricing",
             "Service areas",
-            "Reviews",
-            "FAQs",
+            "Contact us",
           ][i],
           [
             "எங்களைப் பற்றி",
             "சேவைகள்",
             "பகுதிகள்",
-            "மதிப்புரைகள்",
-            "கேள்விகள்",
+            "தொடர்புக்கு",
           ][i],
         )}
       </Link>
@@ -201,7 +199,7 @@ export function Shell({ children }) {
             <br />
             <a href={business.whatsapp}>WhatsApp · {business.phone}</a>
           </div>
-          <div className="footer-policies"><a href="/privacy/">{t("Privacy", "தனியுரிமை")}</a><a href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</a><a href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</a></div>
+          <div className="footer-policies"><Link href="/contact/">{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</Link><a href="/privacy/">{t("Privacy", "தனியுரிமை")}</a><a href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</a><a href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</a></div>
         </div>
       </footer>
       <div className="mobile">{actions}</div>
@@ -249,7 +247,13 @@ export function Home() {
               "தென் சென்னை முழுவதும் ஃப்ரண்ட் லோட், டாப் லோட் மற்றும் செமி ஆட்டோமேட்டிக் மெஷின்களுக்கு வீட்டிலேயே சேவை.",
             )}
           </p>
-          <div className="flex flex-wrap gap-3 mt-7">{actions}</div>
+          <div className="flex flex-wrap gap-3 mt-7">
+            {actions}
+            <a className="btn dark" href="#book">
+              {book}
+              <ArrowUpRight size={18} />
+            </a>
+          </div>
           <div className="mt-4 text-sm text-neutral-600">
             {t("Alternate number", "மற்றொரு எண்")}{" "}
             <a
@@ -349,7 +353,10 @@ export function Home() {
           </div>
         </div>
       </section>
-      <Brands />
+      <Faq asPage={false} />
+      <div className="band">
+        <Reviews asPage={false} />
+      </div>
     </>
   );
 }
@@ -591,14 +598,14 @@ export function Areas() {
   );
 }
 
-export function Reviews() {
+export function Reviews({ asPage = true }) {
   const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
 
   return (
     <>
       {" "}
       <section className="wrap" id="reviews">
-        <h1>{k("rev_title")}</h1>
+        {asPage ? <h1>{k("rev_title")}</h1> : <h2>{k("rev_title")}</h2>}
         <div className="cards">
           {data[2].map((a, i) => (
             <blockquote lang="en" className="card" key={a}>
@@ -608,17 +615,17 @@ export function Reviews() {
           ))}
         </div>
       </section>
-      <div className="wrap pb-12">
+      {asPage && <div className="wrap pb-12">
         <Link className="btn red w-fit" href="/book/">
           {book}
           <ArrowUpRight />
         </Link>
-      </div>
+      </div>}
     </>
   );
 }
 
-export function Faq() {
+export function Faq({ asPage = true }) {
   const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
   const questions = t(
     [
@@ -653,9 +660,7 @@ export function Faq() {
     <>
       {" "}
       <section className="wrap split" id="faq">
-        <h1>
-          {t("Frequently asked questions", "அடிக்கடி கேட்கும் கேள்விகள்")}
-        </h1>
+        {asPage ? <h1>{t("Frequently asked questions", "அடிக்கடி கேட்கும் கேள்விகள்")}</h1> : <h2>{t("Frequently asked questions", "அடிக்கடி கேட்கும் கேள்விகள்")}</h2>}
         <div>
           {questions.map((q, i) => (
             <details key={q}>
@@ -668,12 +673,52 @@ export function Faq() {
           ))}
         </div>
       </section>
-      <div className="wrap pb-12">
+      {asPage && <div className="wrap pb-12">
         <Link className="btn red w-fit" href="/book/">
           {book}
           <ArrowUpRight />
         </Link>
-      </div>
+      </div>}
     </>
+  );
+}
+
+export function ContactPage() {
+  const { t, hours, book } = useContext(Context);
+  return (
+    <section className="wrap contact-page">
+      <p className="eyebrow">{business.name} · {business.base}, {business.region}</p>
+      <h1>{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</h1>
+      <p className="intro">{t("Need service, want to change a visit request, or have a question about a repair? Choose the way that works for you.", "சேவை தேவையா, வருகைக் கோரிக்கையை மாற்ற வேண்டுமா அல்லது பழுதுபார்ப்பு பற்றிக் கேள்வி உள்ளதா? உங்களுக்கு ஏற்ற வழியில் தொடர்புகொள்ளுங்கள்.")}</p>
+      <div className="cards contact-cards">
+        <div className="card">
+          <Phone className="accent" aria-hidden="true" />
+          <h2>{t("Call us", "அழைக்கவும்")}</h2>
+          <p>{t("Primary number", "முதன்மை எண்")}</p>
+          <a href={`tel:+91${business.phone}`}>{business.phone}</a>
+          <p className="mt-4">{t("Alternate number (calls only)", "மாற்று எண் (அழைப்புக்கு மட்டும்)")}</p>
+          <a href={`tel:+91${business.alternatePhone}`}>{business.alternatePhone}</a>
+        </div>
+        <div className="card">
+          <Chat />
+          <h2>WhatsApp</h2>
+          <p>{t("Open a chat with our primary number. You will need to write and send your message in WhatsApp.", "எங்கள் முதன்மை எண்ணில் உரையாடலைத் திறக்கவும். WhatsApp-இல் உங்கள் செய்தியை எழுதி நீங்களே அனுப்ப வேண்டும்.")}</p>
+          <a href={business.whatsapp}>WhatsApp · {business.phone}</a>
+        </div>
+        <div className="card">
+          <ReceiptText className="accent" aria-hidden="true" />
+          <h2>{t("Email us", "மின்னஞ்சல் அனுப்பவும்")}</h2>
+          <p>{t("Your email app will open; press Send there to send your message.", "உங்கள் மின்னஞ்சல் செயலி திறக்கும்; செய்தியை அனுப்ப அங்கு அனுப்பு என்பதை அழுத்தவும்.")}</p>
+          <a href={`mailto:${business.email}`}>{business.email}</a>
+        </div>
+      </div>
+      <div className="contact-details">
+        <h2>{t("Service area and hours", "சேவைப் பகுதி மற்றும் நேரம்")}</h2>
+        <p>{t("Based in Sembakkam, serving South Chennai.", "செம்பாக்கத்தை மையமாகக் கொண்டு தென் சென்னையில் சேவை வழங்குகிறோம்.")} <Link href="/areas/">{t("See service areas", "சேவைப் பகுதிகளைப் பார்க்கவும்")}</Link></p>
+        <p>{hours} ({business.timezone})</p>
+        <p>{t("A requested visit time needs confirmation from us.", "நீங்கள் கோரும் வருகை நேரத்தை நாங்கள் உறுதிசெய்ய வேண்டும்.")}</p>
+        <Link className="btn red w-fit mt-5" href="/book/">{book}<ArrowUpRight size={18} /></Link>
+      </div>
+    </section>
   );
 }

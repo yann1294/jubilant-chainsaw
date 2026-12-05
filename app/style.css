@@ -422,6 +422,13 @@ main {
 .policy-page ol { list-style: decimal; padding-left: 26px; }
 .policy-page li { margin: 10px 0; }
 .policy-contact { margin-top: 36px; padding: 20px; background: #f4f3f0; border-radius: 12px; overflow-wrap: anywhere; }
+.contact-page .intro { max-width: 720px; }
+.contact-cards .card { min-width: 0; }
+.contact-cards .card > svg { width: 32px; height: 32px; color: var(--red); margin-bottom: 18px; }
+.contact-cards h2, .contact-details h2 { font-size: clamp(25px, 2.3vw, 34px); margin: 0 0 14px; }
+.contact-cards a, .contact-details a:not(.btn) { color: var(--red); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.contact-details { margin-top: 42px; border-top: 1px solid var(--line); padding-top: 36px; }
+.booking-home { background: #fff; }
 .eyebrow { color: var(--red); font-weight: 600; }
 .booking-form fieldset { border: 0; padding: 0; min-width: 0; }
 .booking-form legend { font-size: 14px; font-weight: 600; }
