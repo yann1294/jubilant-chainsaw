@@ -429,6 +429,33 @@ main {
 .contact-cards a, .contact-details a:not(.btn) { color: var(--red); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .contact-details { margin-top: 42px; border-top: 1px solid var(--line); padding-top: 36px; }
 .booking-home { background: #fff; }
+.review-slider { max-width: 900px; margin: 30px auto 0; touch-action: pan-y; }
+.review-slide { min-height: 290px; }
+.review-card { min-height: 290px; padding: clamp(24px, 4vw, 42px); border-color: #dedbd7; box-shadow: 0 8px 26px #2221; transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+.review-card p { font-size: clamp(17px, 1.6vw, 21px); color: #303133; }
+.review-card b { margin-top: auto; padding-top: 22px; }
+.review-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 18px 40px #2222; border-color: var(--red); }
+.review-mark { color: var(--red); font-family: Georgia, serif; font-size: 66px; line-height: .7; margin-bottom: 20px; transition: transform 220ms ease; transform-origin: left center; }
+.review-card:hover .review-mark { transform: translateY(-3px) scale(1.12); }
+.review-enter-next { animation: review-from-right 300ms ease-out; }
+.review-enter-previous { animation: review-from-left 300ms ease-out; }
+@keyframes review-from-right { from { opacity: .25; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes review-from-left { from { opacity: .25; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+.review-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; }
+.review-arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #bbb; border-radius: 50%; background: white; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
+.review-arrow:hover { background: var(--red); border-color: var(--red); color: white; }
+.review-dots { display: flex; align-items: center; gap: 2px; }
+.review-dot { display: grid; place-items: center; width: 34px; height: 34px; }
+.review-dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #aaa; transition: width 180ms ease, background 180ms ease; }
+.review-dot[aria-pressed="true"]::after { width: 23px; border-radius: 8px; background: var(--red); }
+.review-count { min-width: 36px; color: #606163; font-size: 13px; text-align: center; }
+@media (max-width: 640px) { .review-slide, .review-card { min-height: 360px; } }
+@media (prefers-reduced-motion: reduce) {
+  .review-card, .review-mark, .review-arrow, .review-dot::after { transition: none; }
+  .review-enter-next, .review-enter-previous { animation: none; }
+  .review-card:hover { transform: none; }
+  .review-card:hover .review-mark { transform: none; }
+}
 .eyebrow { color: var(--red); font-weight: 600; }
 .booking-form fieldset { border: 0; padding: 0; min-width: 0; }
 .booking-form legend { font-size: 14px; font-weight: 600; }
