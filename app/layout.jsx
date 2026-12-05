@@ -3,7 +3,7 @@ import "./style.css";
 export const metadata = {
   title: "Washing Machine Repair & Deep Cleaning in South Chennai | Sri Vishnu",
   description:
-    "Same-day doorstep repairs, jet washing and descaling. ₹199 inspection waived on repair. Call 8124302848.",
+    "Doorstep repairs, jet washing and descaling in South Chennai. ₹199 inspection waived on repair. Visits require confirmation.",
   icons: { icon: "/logo.png" },
 };
 export default function Layout({ children }) {

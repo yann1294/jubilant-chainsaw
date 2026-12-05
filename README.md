@@ -1,1 +1,83 @@
-Use Node 22. Run npm ci and npm run dev. For production run npm run build and serve out/ at the domain root. The included out/ is ready for static hosting. Activate FormSubmit for the business inbox and verify delivery on the deployed domain before launch.
+# Sri Vishnu Repair & Service website
+
+A bilingual English and Tamil website for Sri Vishnu Repair & Service, a washing machine repair service based in Sembakkam and serving South Chennai. Customers can read about services and policies, then request a visit through FormSubmit, WhatsApp, or their email app. A requested date or visit window is a preference until the business confirms it.
+
+The site uses **Next.js App Router**, **React**, **Tailwind CSS**, and a **static export**. There is no application server, database, payment flow, or live appointment calendar.
+
+## Requirements and local setup
+
+- Node.js 22
+- npm (the project has a `package-lock.json`)
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the local address printed by Next.js. The development command uses Webpack. No environment variables are required for the current static site.
+
+## Build and test
+
+```bash
+npm test
+npm run build
+```
+
+`npm test` runs focused tests for India-time visit windows, request validation and message content, and mocked FormSubmit acceptance, rejection, malformed responses, and timeouts. It does **not** send a booking.
+
+`npm run build` creates the static site in `out/`. The build output is generated and ignored by Git; rebuild it from the source before publishing. The Next.js configuration uses `output: "export"` and `trailingSlash: true`, so a static host should serve `out/` at the domain root and resolve routes such as `/book/` to their `index.html` files. No Next.js server is needed in production.
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Home and inspection offer |
+| `/about/` | Business and service process |
+| `/services/` | Services and estimated price ranges |
+| `/areas/` | Neighbourhoods served |
+| `/reviews/` | Customer feedback shown on the site |
+| `/faq/` | Common questions |
+| `/book/` | Visit request form |
+| `/privacy/` | Privacy notice |
+| `/warranty/` | Replacement-parts warranty |
+| `/service-terms/` | Service, pricing, and cancellation terms |
+
+The header switches between English and Tamil. The choice is stored as `sv-lang` in the browser's local storage. Form entries remain in the open page while the customer changes languages; they are not saved in local storage.
+
+## Booking flow
+
+The booking page asks for a name, mobile number, neighbourhood, brand, and service. Symptoms, machine details, issue notes, date, and visit window are optional. It asks for a neighbourhood at this stage; the business can request the exact address during follow-up. Available windows are calculated in `Asia/Kolkata`, and windows that have already started today are hidden. The customer can also choose **No preference**.
+
+Service cards, area links, and brand links can preselect the form using `service`, `area`, and `brand` query parameters. The site does not put customer-entered details in internal page URLs.
+
+The same validated request details are prepared for each delivery method:
+
+1. **Send request** posts to FormSubmit's AJAX endpoint for the business email address. A successful provider response means FormSubmit accepted the request; it does not prove inbox receipt or confirm a visit. Failed or uncertain attempts are not retried automatically.
+2. **WhatsApp** shows a disclosure before opening a prepared message to the primary number. The customer must press **Send** in WhatsApp.
+3. **Email app** opens a prepared draft. The customer must press **Send** in their email app.
+
+The phone link is available as another fallback. The alternate number is for phone calls only. The site has no configured analytics code or booking database. The hosting provider and third-party messaging services may have their own processing and logs; see the privacy notice and internal policy map for what remains to be confirmed.
+
+**Live delivery is not yet verified.** Before publishing, the owner should activate FormSubmit and follow [the delivery checklist](docs/booking-delivery-checklist.md), including inbox and spam checks and confirmation that WhatsApp and email messages arrive. Use synthetic details for development and tests; do not send a live booking during automated testing.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `app/*/page.jsx` | App Router page entry points |
+| `app/views.jsx` and `app/data.json` | Shared layout, existing page content, and translations |
+| `app/booking.jsx` | Interactive booking form |
+| `app/booking-logic.mjs` | India-time rules, validation, message preparation, and FormSubmit delivery |
+| `app/facts.mjs` | Shared business contact, fee, warranty, hours, and visit-window facts |
+| `app/policies.jsx` | English and Tamil policy page content |
+| `app/style.css` | Tailwind import and site styles |
+| `public/` | Logo and service image |
+| `tests/` | Booking logic tests |
+| `docs/policy-map.md` | Internal source audit and owner decisions; not a public page |
+| `ROADMAP.md` | Implemented work and future stages |
+
+When changing business details, update `app/facts.mjs` first and review the policy text, FAQs, service descriptions, and translations for matching wording. The policy map lists decisions that still need owner and professional review, including warranty claim details, cancellation and refund terms, and privacy handling. Do not publish unconfirmed terms.
+
+## Publishing boundaries
+
+This repository produces files for static hosting; building it does not deploy them. Verify all ten routes on the chosen host, including direct page loads and English/Tamil behavior on desktop and mobile. Complete the live delivery checklist and owner decisions before launch. The project deliberately does not include a server-side booking API, staff dashboard, or payments.
