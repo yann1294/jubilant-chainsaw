@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { business } from "./facts.mjs";
+import { business, serviceAreas } from "./facts.mjs";
 import { availableWindows, deliverRequest, emailUrl, indiaNow, nextIndiaDate, symptoms, validateRequest, whatsappUrl } from "./booking-logic.mjs";
 import { useSite } from "./views";
 
-const areas = "Tambaram East,Tambaram West,Sembakkam,Selaiyur,Chromepet,Medavakkam,Velachery,Pallikaranai,Camp Road,Chitlapakkam,Madipakkam,Adambakkam,Nanganallur,Kovilambakkam,Nanmangalam,Perumbakkam,Urapakkam,Guduvanchery,OMR,ECR".split(",");
+const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
 const initial = { Name: "", Phone: "", Area: "", Brand: "", Service: "", Machine: "", Symptoms: [], ErrorCode: "", Model: "", Date: "", Window: "No preference", Issue: "" };
 
@@ -55,7 +55,7 @@ export function Book({ embedded = false }) {
     setStatus(kind);
   };
   const field = (key, label, options) => <div key={key}><label htmlFor={key}>{label}</label>{options ? <select id={key} value={values[key]} onChange={(e) => update(key, e.target.value)} required><option value="">{t("Select", "தேர்வு செய்க")}</option>{options.map(([value, text]) => <option value={value} key={value}>{text}</option>)}</select> : <input id={key} value={values[key]} onChange={(e) => update(key, e.target.value)} required={key === "Name" || key === "Phone"} type={key === "Phone" ? "tel" : "text"} inputMode={key === "Phone" ? "numeric" : undefined} pattern={key === "Phone" ? "[6-9][0-9]{9}" : undefined} autoComplete={key === "Name" ? "name" : key === "Phone" ? "tel" : "off"} />}</div>;
-  return <div className={embedded ? "booking-home" : "band"}><section className="wrap split" id="book"><div><label>{place}</label>{embedded ? <h2>{k("book_title")}</h2> : <h1>{k("book_title")}</h1>}<p>{t("Request a visit. We will contact you to confirm the time.", "வருகையைக் கோருங்கள். நேரத்தை உறுதிசெய்யத் தொடர்புகொள்வோம்.")}</p><p className="mt-5 font-semibold">₹{business.inspectionFee} {t("doorstep inspection, fully waived if you proceed with repair.", "வீட்டு ஆய்வு; பழுதுபார்க்க ஒப்புக்கொண்டால் முழுவதும் தள்ளுபடி.")}</p><Link className="policy-link" href="/service-terms/">{t("Service and pricing terms", "சேவை மற்றும் விலை விதிமுறைகள்")}</Link></div>
+  return <div className={embedded ? "booking-home" : "band"}><section className="wrap split" id="book"><div><p className="section-eyebrow">{place}</p>{embedded ? <h2>{k("book_title")}</h2> : <h1>{k("book_title")}</h1>}<p>{t("Request a visit. We will contact you to confirm the time.", "வருகையைக் கோருங்கள். நேரத்தை உறுதிசெய்யத் தொடர்புகொள்வோம்.")}</p><p className="mt-5 font-semibold">₹{business.inspectionFee} {t("doorstep inspection, fully waived if you proceed with repair.", "வீட்டு ஆய்வு; பழுதுபார்க்க ஒப்புக்கொண்டால் முழுவதும் தள்ளுபடி.")}</p><Link className="policy-link" href="/service-terms/">{t("Service and pricing terms", "சேவை மற்றும் விலை விதிமுறைகள்")}</Link></div>
     <form onSubmit={submit} className="booking-form grid sm:grid-cols-2 gap-4">
       {field("Name", t("Your name *", "உங்கள் பெயர் *"))}
       {field("Phone", t("Mobile number *", "மொபைல் எண் *"))}

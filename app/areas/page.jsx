@@ -1,5 +1,5 @@
-export const metadata = { title: "South Chennai Service Areas | Sri Vishnu" };
 import { Areas } from "../views";
-export default function Page() {
-  return <Areas />;
-}
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/areas/");
+export default function Page() { return <><JsonLd data={pageGraph("/areas/")} /><Areas /></>; }

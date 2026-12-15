@@ -1,3 +1,5 @@
 import { Policy } from "../policies";
-export const metadata = { title: "Replacement parts warranty | Sri Vishnu" };
-export default function Page() { return <Policy kind="warranty" />; }
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/warranty/");
+export default function Page() { return <><JsonLd data={pageGraph("/warranty/")} /><Policy kind="warranty" /></>; }

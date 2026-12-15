@@ -1,5 +1,5 @@
-export const metadata = { title: "Book a Doorstep Visit | Sri Vishnu" };
 import { Book } from "../views";
-export default function Page() {
-  return <Book />;
-}
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/book/");
+export default function Page() { return <><JsonLd data={pageGraph("/book/")} /><Book /></>; }
