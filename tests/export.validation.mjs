@@ -5,6 +5,8 @@ import { publicRoutes, siteOrigin, siteUrl, assetUrl } from "../app/site-config.
 import { pageMetadata } from "../app/seo.mjs";
 import sitemap from "../app/sitemap.js";
 import robots from "../app/robots.js";
+import { landingRoutes, publishedServices, publishedLocations, locationPages } from "../app/landing-data.mjs";
+import { landingMetadata, landingGraph } from "../app/landing-seo.mjs";
 
 const out = new URL("../out/", import.meta.url);
 const file = (path) => readFileSync(new URL(path, out), "utf8");
@@ -55,7 +57,7 @@ test("all public routes export unique metadata, valid JSON-LD and internal links
 });
 
 test("sitemap and robots contain only canonical production routes", () => {
-  const expected = publicRoutes.map(siteUrl);
+  const expected = [...publicRoutes, ...landingRoutes].map(siteUrl);
   const urls = sitemap().map(({ url }) => url);
   assert.deepEqual(urls, expected);
   assert.deepEqual([...file("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), expected);
@@ -63,6 +65,43 @@ test("sitemap and robots contain only canonical production routes", () => {
   assert.deepEqual(robots(), { rules: { userAgent: "*", allow: "/" }, sitemap: assetUrl("/sitemap.xml") });
   assert.match(file("robots.txt"), /User-Agent: \*\nAllow: \/\n/);
   assert.match(file("robots.txt"), /Sitemap: https:\/\/www\.srivishnuwasherpro\.in\/sitemap\.xml/);
+});
+
+test("published landing routes export unique content, metadata, schema and links; drafts stay out", () => {
+  assert.equal(publishedServices.length, 8);
+  assert.equal(publishedLocations.length, 2);
+  assert.equal(new Set(landingRoutes).size, landingRoutes.length);
+  const titles = new Set(publicRoutes.map((route) => pageMetadata(route).title.absolute));
+  const descriptions = new Set(publicRoutes.map((route) => pageMetadata(route).description));
+  for (const [kind, items] of [["service", publishedServices], ["area", publishedLocations]]) for (const item of items) {
+    const path = `/${kind === "service" ? "services" : "areas"}/${item.slug}/`;
+    const html = file(`${path.slice(1)}index.html`);
+    const metadata = landingMetadata(item, kind);
+    const graph = landingGraph(item, kind);
+    assert.equal(tag(html, /<title>([^<]+)<\/title>/), metadata.title.absolute);
+    assert.equal(tag(html, /<meta name="description" content="([^"]+)"/), metadata.description);
+    assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), siteUrl(path));
+    assert.equal(tag(html, /<meta property="og:url" content="([^"]+)"/), siteUrl(path));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, path);
+    assert.match(html, /தமிழ்/);
+    assert.match(html, /<nav[^>]+aria-label="Breadcrumb"/);
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map((match) => JSON.parse(match[1]));
+    assert.ok(scripts.some((script) => script["@graph"]?.some((node) => node["@type"] === "Service" && node.provider["@id"] === `${siteUrl()}#business`)));
+    assert.ok(graph["@graph"].some((node) => node["@type"] === "Service" && node.provider["@id"] === `${siteUrl()}#business`));
+    assert.ok(graph["@graph"].some((node) => node["@type"] === "BreadcrumbList" && node.itemListElement.length === 3));
+    titles.add(metadata.title.absolute); descriptions.add(metadata.description);
+    for (const match of html.matchAll(/href="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
+      if (match[1].startsWith("/_next/")) continue;
+      const target = match[1] === "/" ? "index.html" : match[1].endsWith("/") ? `${match[1].slice(1)}index.html` : match[1].slice(1);
+      assert.ok(existsSync(new URL(target, out)), `${path}: ${match[1]}`);
+    }
+  }
+  assert.equal(titles.size, publicRoutes.length + landingRoutes.length);
+  assert.equal(descriptions.size, publicRoutes.length + landingRoutes.length);
+  for (const draft of locationPages.filter((item) => item.status === "draft")) {
+    assert.ok(!existsSync(new URL(`areas/${draft.slug}/index.html`, out)));
+    assert.ok(!file("sitemap.xml").includes(`/areas/${draft.slug}/`));
+  }
 });
 
 test("custom 404 and sharing assets are exported", () => {

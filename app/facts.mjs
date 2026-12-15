@@ -1,15 +1,20 @@
+const phone = "8124302848";
 export const business = Object.freeze({
   name: "Sri Vishnu Repair & Service",
   base: "Sembakkam",
   region: "South Chennai",
-  phone: "8124302848",
+  phone,
   alternatePhone: "7094102848",
-  email: "manivishnubosch@gmail.com",
+  email: "info@srivishnuwasherpro.in",
+  street: "Ground Floor, 23, Ponniamman Koil Street, Chinmaya Colony, Rajakilpakkam",
+  city: "Chennai",
+  postalCode: "600073",
+  majorLabour: "800–3,000+",
   timezone: "Asia/Kolkata",
   hours: { open: 9, close: 19 },
   inspectionFee: 199,
   warrantyYears: 1,
-  whatsapp: "https://wa.me/918124302848",
+  whatsapp: `https://wa.me/91${phone}`,
 });
 
 export const serviceAreas = Object.freeze("Tambaram East,Tambaram West,Sembakkam,Selaiyur,Chromepet,Medavakkam,Velachery,Pallikaranai,Camp Road,Chitlapakkam,Madipakkam,Adambakkam,Nanganallur,Kovilambakkam,Nanmangalam,Perumbakkam,Urapakkam,Guduvanchery,OMR,ECR".split(","));

@@ -2,16 +2,25 @@ import { analyticsEnabled, gaMeasurementId } from "./google-config.mjs";
 import { publicRoutes, siteOrigin, siteUrl } from "./site-config.mjs";
 import { pages } from "./seo.mjs";
 import { serviceAreas } from "./facts.mjs";
+import { publishedServices, publishedLocations, landingRoutes } from "./landing-data.mjs";
 
 export const CONSENT_KEY = "sv-analytics";
 const brands = new Set(["LG", "Samsung", "IFB", "Bosch", "Siemens", "Whirlpool", "Haier", "Other"]);
-const placements = new Set(["header", "hero", "mobile_bar", "footer", "contact", "booking_form", "service_card", "area_chip", "brand_card", "reviews", "site"]);
+const placements = new Set(["header", "hero", "mobile_bar", "footer", "contact", "booking_form", "service_card", "area_chip", "brand_card", "reviews", "site", "service_page", "area_page", "related_service"]);
 const errors = new Set(["required", "date", "window", "rejected", "uncertain"]);
-const events = new Set(["click_call", "click_whatsapp", "booking_start", "booking_request_accepted", "booking_error", "select_service", "select_area", "select_brand", "language_switch", "click_google_reviews", "click_google_business_profile"]);
+const events = new Set(["click_call", "click_whatsapp", "booking_start", "booking_request_accepted", "booking_error", "select_service", "select_area", "select_brand", "language_switch", "click_google_reviews", "click_google_business_profile", "view_service", "view_service_area", "click_service_booking", "click_area_booking", "click_related_service"]);
 
 export function safeEventParameters(name, input = {}) {
   if (!events.has(name)) return null;
   const params = { placement: placements.has(input.placement) ? input.placement : "site" };
+  if (["view_service", "click_service_booking", "click_related_service"].includes(name)) {
+    if (!publishedServices.some((item) => item.slug === input.service_slug)) return null;
+    params.service_slug = input.service_slug;
+  }
+  if (["view_service_area", "click_area_booking"].includes(name)) {
+    if (!publishedLocations.some((item) => item.slug === input.area_slug)) return null;
+    params.area_slug = input.area_slug;
+  }
   if (name === "select_service") {
     if (!Number.isInteger(input.service_index) || input.service_index < 0 || input.service_index > 5) return null;
     params.service_index = input.service_index;
@@ -74,12 +83,13 @@ export function createAnalyticsRuntime({ win, enabled = analyticsEnabled, measur
   };
   const call = (...args) => { if (send) send(...args); else win.gtag(...args); };
   const allowed = () => eligible() && initialized && choice() === "yes";
-  const pageLocation = (path) => siteUrl(publicRoutes.includes(path) ? path : "/");
-  const pageTitle = (path) => pages[path]?.[0] || pages["/"][0];
+  const knownRoutes = [...publicRoutes, ...landingRoutes];
+  const pageLocation = (path) => siteUrl(knownRoutes.includes(path) ? path : "/");
+  const pageTitle = (path) => pages[path]?.[0] || publishedServices.find((item) => `/services/${item.slug}/` === path)?.title.en || publishedLocations.find((item) => `/areas/${item.slug}/` === path)?.title.en || pages["/"][0];
 
   function pageView(path) {
     currentPath = path;
-    if (!allowed() || !publicRoutes.includes(path)) return false;
+    if (!allowed() || !knownRoutes.includes(path)) return false;
     const url = pageLocation(path);
     if (lastPage === url) return false;
     lastPage = url;
@@ -107,7 +117,8 @@ export function createAnalyticsRuntime({ win, enabled = analyticsEnabled, measur
     if (!allowed()) return false;
     const safe = safeEventParameters(name, input);
     if (!safe) return false;
-    call("event", name, { ...safe, send_to: measurementId, page_location: pageLocation(currentPath), page_referrer: siteOrigin() });
+    const eventPath = knownRoutes.includes(win.location.pathname) ? win.location.pathname : currentPath;
+    call("event", name, { ...safe, send_to: measurementId, page_location: pageLocation(eventPath), page_referrer: siteOrigin() });
     return true;
   }
 
