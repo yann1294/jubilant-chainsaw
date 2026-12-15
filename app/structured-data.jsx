@@ -1,6 +1,7 @@
 import { business, serviceAreas, services } from "./facts.mjs";
 import { pages } from "./seo.mjs";
 import { assetUrl, siteUrl } from "./site-config.mjs";
+import { googleBusinessUrl } from "./google-config.mjs";
 
 const businessId = `${siteUrl()}#business`;
 const websiteId = `${siteUrl()}#website`;
@@ -18,6 +19,7 @@ export function globalGraph() {
       {
         "@type": ["LocalBusiness", "Organization"], "@id": businessId,
         name: business.name, url: siteUrl(), image: assetUrl("/logo.png"), logo: assetUrl("/logo.png"),
+        ...(googleBusinessUrl ? { sameAs: [googleBusinessUrl] } : {}),
         telephone: [`+91${business.phone}`, `+91${business.alternatePhone}`], email: business.email,
         location: { "@type": "Place", name: business.base, address: { "@type": "PostalAddress", addressLocality: business.base, addressRegion: "Tamil Nadu", addressCountry: "IN" } },
         areaServed: [business.region, ...serviceAreas].map((name) => ({ "@type": "Place", name })),

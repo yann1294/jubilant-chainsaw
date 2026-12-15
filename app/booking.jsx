@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { business, serviceAreas } from "./facts.mjs";
 import { availableWindows, deliverRequest, emailUrl, indiaNow, nextIndiaDate, symptoms, validateRequest, whatsappUrl } from "./booking-logic.mjs";
 import { useSite } from "./views";
+import { createBookingAttemptTracker, trackBookingOutcome, trackEvent } from "./analytics.mjs";
 
 const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
@@ -16,6 +17,8 @@ export function Book({ embedded = false }) {
   const [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(() => new Date());
   const busyRef = useRef(false);
+  const attemptRef = useRef(null);
+  attemptRef.current ||= createBookingAttemptTracker();
   const errorRef = useRef(null);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -27,36 +30,48 @@ export function Book({ embedded = false }) {
     const interval = setInterval(() => setClock(new Date()), 30000);
     return () => clearInterval(interval);
   }, []);
-  const update = (key, value) => { setValues((old) => ({ ...old, [key]: value })); setStatus(""); };
+  const placement = "booking_form";
+  const startAttempt = () => attemptRef.current.start(placement);
+  const update = (key, value) => {
+    setValues((old) => ({ ...old, [key]: value })); setStatus("");
+    if (key === "Service" && /^[0-5]$/.test(value)) trackEvent("select_service", { service_index: Number(value), placement });
+    if (key === "Area" && areas.includes(value)) trackEvent("select_area", { area: value, placement });
+    if (key === "Brand" && [...brands, "Other"].includes(value)) trackEvent("select_brand", { brand: value, placement });
+  };
   const windows = availableWindows(values.Date, clock);
   const requestInput = () => ({ ...values, Service: values.Service === "" ? "" : [0,1,2,3,4,5].map(name)[Number(values.Service)] });
   const check = () => {
     const result = validateRequest(requestInput());
-    if (result.error) { setStatus(result.error); errorRef.current?.focus(); return null; }
+    if (result.error) { setStatus(result.error); trackEvent("booking_error", { error_type: result.error, placement }); errorRef.current?.focus(); return null; }
     return result.request;
   };
   const submit = async (event) => {
     event.preventDefault();
     if (busyRef.current) return;
+    startAttempt();
     const request = check(); if (!request) return;
     busyRef.current = true; setBusy(true); setStatus("");
     const outcome = await deliverRequest(request);
     setStatus(outcome); setBusy(false); busyRef.current = false;
+    trackBookingOutcome(outcome, placement);
+    attemptRef.current.finish();
     if (outcome !== "accepted") errorRef.current?.focus();
   };
   const handoff = (kind) => {
     if (busyRef.current) return;
+    startAttempt();
     const request = check(); if (!request) return;
     if (kind === "whatsapp") {
       const ok = window.confirm(t("The prepared booking details will be shared with WhatsApp. Open WhatsApp?", "தயாரித்த முன்பதிவு விவரங்கள் WhatsApp உடன் பகிரப்படும். WhatsApp திறக்கவா?"));
       if (!ok) return;
+      trackEvent("click_whatsapp", { placement });
     }
     window.location.href = kind === "whatsapp" ? whatsappUrl(request) : emailUrl(request);
     setStatus(kind);
   };
   const field = (key, label, options) => <div key={key}><label htmlFor={key}>{label}</label>{options ? <select id={key} value={values[key]} onChange={(e) => update(key, e.target.value)} required><option value="">{t("Select", "தேர்வு செய்க")}</option>{options.map(([value, text]) => <option value={value} key={value}>{text}</option>)}</select> : <input id={key} value={values[key]} onChange={(e) => update(key, e.target.value)} required={key === "Name" || key === "Phone"} type={key === "Phone" ? "tel" : "text"} inputMode={key === "Phone" ? "numeric" : undefined} pattern={key === "Phone" ? "[6-9][0-9]{9}" : undefined} autoComplete={key === "Name" ? "name" : key === "Phone" ? "tel" : "off"} />}</div>;
   return <div className={embedded ? "booking-home" : "band"}><section className="wrap split" id="book"><div><p className="section-eyebrow">{place}</p>{embedded ? <h2>{k("book_title")}</h2> : <h1>{k("book_title")}</h1>}<p>{t("Request a visit. We will contact you to confirm the time.", "வருகையைக் கோருங்கள். நேரத்தை உறுதிசெய்யத் தொடர்புகொள்வோம்.")}</p><p className="mt-5 font-semibold">₹{business.inspectionFee} {t("doorstep inspection, fully waived if you proceed with repair.", "வீட்டு ஆய்வு; பழுதுபார்க்க ஒப்புக்கொண்டால் முழுவதும் தள்ளுபடி.")}</p><Link className="policy-link" href="/service-terms/">{t("Service and pricing terms", "சேவை மற்றும் விலை விதிமுறைகள்")}</Link></div>
-    <form onSubmit={submit} className="booking-form grid sm:grid-cols-2 gap-4">
+    <form onSubmit={submit} onChangeCapture={startAttempt} className="booking-form grid sm:grid-cols-2 gap-4">
       {field("Name", t("Your name *", "உங்கள் பெயர் *"))}
       {field("Phone", t("Mobile number *", "மொபைல் எண் *"))}
       {field("Area", t("Neighbourhood *", "பகுதி *"), areas.map((a) => [a,a]))}
