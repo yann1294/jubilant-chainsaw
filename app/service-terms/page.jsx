@@ -1,3 +1,5 @@
 import { Policy } from "../policies";
-export const metadata = { title: "Service and pricing terms | Sri Vishnu" };
-export default function Page() { return <Policy kind="terms" />; }
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/service-terms/");
+export default function Page() { return <><JsonLd data={pageGraph("/service-terms/")} /><Policy kind="terms" /></>; }

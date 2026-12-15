@@ -14,16 +14,17 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Next.js. The development command uses Webpack. No environment variables are required for the current static site.
+Open the local address printed by Next.js. The development command uses Webpack. Copy `.env.example` to `.env.local` if you want to set `NEXT_PUBLIC_SITE_URL` explicitly. The canonical production origin is `https://www.srivishnuwasherpro.in`; the build uses it as a safe fallback and ignores local, preview, non-www or malformed origins. The non-www domain redirects to www on Vercel. Page URLs use trailing slashes, while assets, `/robots.txt` and `/sitemap.xml` do not.
 
 ## Build and test
 
 ```bash
 npm test
 npm run build
+npm run test:export
 ```
 
-`npm test` runs focused tests for India-time visit windows, request validation and message content, and mocked FormSubmit acceptance, rejection, malformed responses, and timeouts. It does **not** send a booking.
+`npm test` runs focused tests for India-time visit windows, request validation and message content, and mocked FormSubmit acceptance, rejection, malformed responses, and timeouts. It does **not** send a booking. Run `npm run test:export` after `npm run build` to validate exported routes, metadata, JSON-LD, links, sitemap, robots and assets.
 
 `npm run build` creates the static site in `out/`. The build output is generated and ignored by Git; rebuild it from the source before publishing. The Next.js configuration uses `output: "export"` and `trailingSlash: true`, so a static host should serve `out/` at the domain root and resolve routes such as `/book/` to their `index.html` files. No Next.js server is needed in production.
 
@@ -70,12 +71,14 @@ The phone link is available as another fallback. The alternate number is for pho
 | `app/booking.jsx` | Interactive booking form |
 | `app/booking-logic.mjs` | India-time rules, validation, message preparation, and FormSubmit delivery |
 | `app/facts.mjs` | Shared business contact, fee, warranty, hours, and visit-window facts |
+| `app/site-config.mjs`, `app/seo.mjs`, `app/structured-data.jsx` | Production URLs, route metadata and schema graph |
 | `app/policies.jsx` | English and Tamil policy page content |
 | `app/style.css` | Tailwind import and site styles |
 | `public/` | Logo and service image |
 | `tests/` | Booking logic tests |
 | `docs/policy-map.md` | Internal source audit and owner decisions; not a public page |
 | `ROADMAP.md` | Implemented work and future stages |
+| `docs/seo-checklist.md` | Search Console, validation and production checks |
 
 When changing business details, update `app/facts.mjs` first and review the policy text, FAQs, service descriptions, and translations for matching wording. The policy map lists decisions that still need owner and professional review, including warranty claim details, cancellation and refund terms, and privacy handling. Do not publish unconfirmed terms.
 

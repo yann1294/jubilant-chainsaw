@@ -1,5 +1,5 @@
-export const metadata = { title: "Services & Pricing | Sri Vishnu" };
 import { Services } from "../views";
-export default function Page() {
-  return <Services />;
-}
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/services/");
+export default function Page() { return <><JsonLd data={pageGraph("/services/")} /><Services /></>; }

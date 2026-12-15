@@ -1,3 +1,5 @@
 import { Policy } from "../policies";
-export const metadata = { title: "Privacy notice | Sri Vishnu" };
-export default function Page() { return <Policy kind="privacy" />; }
+import { pageMetadata } from "../seo.mjs";
+import { JsonLd, pageGraph } from "../structured-data";
+export const metadata = pageMetadata("/privacy/");
+export default function Page() { return <><JsonLd data={pageGraph("/privacy/")} /><Policy kind="privacy" /></>; }

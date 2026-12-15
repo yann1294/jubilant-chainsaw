@@ -33,12 +33,9 @@ import {
   Sun,
 } from "lucide-react";
 import data from "./data.json";
-import { business } from "./facts.mjs";
+import { business, serviceAreas } from "./facts.mjs";
 export { Book } from "./booking";
-const areas =
-  "Tambaram East,Tambaram West,Sembakkam,Selaiyur,Chromepet,Medavakkam,Velachery,Pallikaranai,Camp Road,Chitlapakkam,Madipakkam,Adambakkam,Nanganallur,Kovilambakkam,Nanmangalam,Perumbakkam,Urapakkam,Guduvanchery,OMR,ECR".split(
-    ",",
-  );
+const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
 const rates = [
   String(business.inspectionFee),
@@ -146,10 +143,12 @@ export function Shell({ children }) {
               Sri Vishnu<small>REPAIR & SERVICE</small>
             </strong>
           </a>
-          <nav className="hidden xl:flex gap-7">{links}</nav>
+          <nav aria-label="Primary navigation" className="hidden xl:flex gap-7">{links}</nav>
           <div className="flex items-center gap-5">
             <button
               className="flex items-center gap-2"
+              type="button"
+              aria-label={ta ? "Switch to English" : "தமிழுக்கு மாற்று"}
               onClick={() => {
                 T(!ta);
                 try {
@@ -167,7 +166,9 @@ export function Shell({ children }) {
             </a>
             <button
               className="xl:hidden"
-              aria-label="Menu"
+              aria-label={t("Toggle menu", "மெனுவைத் திறக்க அல்லது மூட")}
+              aria-controls="mobile-navigation"
+              type="button"
               aria-expanded={menu}
               onClick={() => M(!menu)}
             >
@@ -176,7 +177,7 @@ export function Shell({ children }) {
           </div>
         </div>
         {menu && (
-          <nav className="wrap grid gap-4 py-5 xl:hidden">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="wrap grid gap-4 py-5 xl:hidden">
             {links}
             <a href="/book/" onClick={() => M(false)}>
               {book}
@@ -270,6 +271,8 @@ export function Home() {
           <img
             className="photo"
             src="/service.jpg"
+            width="1254"
+            height="1254"
             fetchPriority="high"
             alt="Technician inspecting a front-load washing machine"
           />
@@ -334,7 +337,7 @@ export function Home() {
       </div>
       <section className="wrap split">
         <div>
-          <label>{t("About us", "எங்களைப் பற்றி")}</label>
+          <p className="section-eyebrow">{t("About us", "எங்களைப் பற்றி")}</p>
           <h2>
             {t(
               "Local specialists in Sembakkam",
@@ -385,7 +388,7 @@ export function About() {
     <>
       <section className="wrap split">
         <div>
-          <label>{place}</label>
+          <p className="section-eyebrow">{place}</p>
           <h1>{t("About Sri Vishnu", "ஸ்ரீ விஷ்ணு பற்றி")}</h1>
           <Intro />
           <a className="btn red mt-6 w-fit" href="/book/">
@@ -469,7 +472,7 @@ export function Brands() {
     <>
       <div className="band">
         <section className="wrap">
-          <label>{t("Machine compatibility", "மெஷின் வகைகள்")}</label>
+          <p className="section-eyebrow">{t("Machine compatibility", "மெஷின் வகைகள்")}</p>
           <h2>{k("brands_title")}</h2>
           <p>
             {t(
@@ -532,7 +535,7 @@ export function Services() {
     <>
       {" "}
       <section id="services" className="wrap">
-        <label>{t("Services & pricing", "சேவைகள் & விலை")}</label>
+        <p className="section-eyebrow">{t("Services & pricing", "சேவைகள் & விலை")}</p>
         <h1>{t("What does your machine need?", "எந்த சேவை தேவை?")}</h1>
         <p>
           {t(
