@@ -1,0 +1,9 @@
+# Neighbourhood page content guide
+
+Location records and publication status live in `app/landing-data.mjs`. A publishable record needs a stable ID and slug; English and Tamil title, heading, overview and practical booking guidance; verified coverage; an existing booking area or explicit choice of areas; related published locations; and useful local facts that differ from other pages. Testimonials are optional and must be verified before use. The current review text is not treated as proof of location-specific work.
+
+Sembakkam is published because the business is based there. Tambaram is published because the existing booking form makes an important East/West distinction; the page asks visitors to choose, and never silently selects a side. Selaiyur, Chromepet, Medavakkam and Velachery remain drafts. They are in the existing service-area list and remain bookable, but the repo has no verified, distinctive local information beyond their names. Each draft records the missing owner-confirmed area guidance and customer questions in both languages.
+
+Before publishing a draft, ask the owner for real coverage boundaries or booking guidance, genuinely frequent questions for that area, and any permissioned local testimonial. Do not invent an office, technician base, address, landmark, travel time, water condition, review or repair count. Write the English and Tamil copy, verify that the page answers a visitor's specific question, set `status: "published"`, add related links, and review the area index. Run the build and export tests; confirm the route exists, its canonical and Service/Breadcrumb JSON-LD are correct, and it appears once in the sitemap. Compare the page with other area pages to remove duplicated filler.
+
+The remaining areas in `app/facts.mjs` continue to link directly to booking. A draft slug has no exported HTML and must return the site's 404 when requested on the static host.

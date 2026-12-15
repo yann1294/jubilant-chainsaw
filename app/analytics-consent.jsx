@@ -55,7 +55,7 @@ export function AnalyticsConsent({ open, onClose, onOpen, t }) {
       id="ga4-consented-tag"
       src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaMeasurementId)}`}
       strategy="afterInteractive"
-      onReady={() => runtime.initialize(path)}
+      onReady={() => { runtime.initialize(path); window.dispatchEvent(new Event("sv-analytics-ready")); }}
     />}
     {ready && eligible && choice === null && !open && <div className="consent-panel consent-banner" role="region" aria-label={t("Analytics choice", "பகுப்பாய்வுத் தேர்வு")}>
       <p>{t("May we use Google Analytics to understand visits and improve this website? It stays off until you accept.", "இந்தத் தளத்தை மேம்படுத்த வருகைகளைப் புரிந்துகொள்ள Google Analytics பயன்படுத்தலாமா? நீங்கள் ஒப்புக்கொள்ளும் வரை அது இயங்காது.")}</p>

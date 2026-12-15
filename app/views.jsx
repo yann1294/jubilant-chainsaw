@@ -39,6 +39,8 @@ import { business, serviceAreas } from "./facts.mjs";
 import { googleBusinessUrl, googleReviewUrl } from "./google-config.mjs";
 import { AnalyticsConsent } from "./analytics-consent";
 import { trackEvent } from "./analytics.mjs";
+import { publishedServices, publishedLocations } from "./landing-data.mjs";
+import { bookingUrl } from "./landing-booking.mjs";
 export { Book } from "./booking";
 const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
@@ -477,6 +479,7 @@ export function About() {
           ))}
         </div>
       </div>
+      <section className="wrap landing-index-intro"><h2>{t("Explore repairs and local service", "பழுதுபார்ப்பு மற்றும் பகுதி சேவைகளைப் பாருங்கள்")}</h2><p>{t("Find the right service, then choose your neighbourhood before requesting a visit.", "சரியான சேவையைப் பார்த்து, வருகை கோருவதற்கு முன் உங்கள் பகுதியைத் தேர்ந்தெடுக்கவும்.")}</p><div className="landing-actions"><Link className="btn dark" href="/services/">{t("View service details", "சேவை விவரங்களைப் பார்க்கவும்")}</Link><Link className="btn outline" href="/areas/">{t("Explore a neighbourhood", "பகுதியைப் பாருங்கள்")}</Link></div></section>
     </>
   );
 }
@@ -559,6 +562,7 @@ export function Services() {
             "சுழற்சி, சத்தம், வடிகால் பிரச்சினைகளை வீட்டிலேயே சரிசெய்வோம். பணி தொடங்கும்முன் கூலி மற்றும் மாற்றுப் பாகங்களுக்குத் தனித்தனி விலை கூறப்படும். இங்குள்ள விலைகள் மதிப்பீடுகள்.",
           )}
         </p>
+        <h2>{t("Service options and published estimates", "சேவை வகைகளும் வெளியிடப்பட்ட மதிப்பீடுகளும்")}</h2>
         <div className="cards">
           {[Search, Wrench, Settings, Droplets, Sparkles, WashingMachine].map(
             (Icon, i) => (
@@ -581,6 +585,7 @@ export function Services() {
             ),
           )}
         </div>
+        <section className="landing-index-intro"><h2>{t("Detailed service guides", "விரிவான சேவை வழிகாட்டிகள்")}</h2><div className="landing-index-grid">{publishedServices.map((item) => <article key={item.slug} className="landing-index-card"><h3>{item.heading[ta ? "ta" : "en"]}</h3><p>{item.overview[ta ? "ta" : "en"]}</p><div className="landing-actions"><Link href={`/services/${item.slug}/`}>{t("View service details", "சேவை விவரங்களைப் பார்க்கவும்")}</Link><Link href={bookingUrl({ service: item.bookingService, machine: item.machine })} onClick={() => trackEvent("click_service_booking", { service_slug: item.slug, placement: "service_card" })}>{t("Book this service", "இந்தச் சேவையை முன்பதிவு செய்க")}</Link></div></article>)}</div></section>
       </section>
       <Brands />
     </>
@@ -614,6 +619,7 @@ export function Areas() {
               </a>
             ))}
           </div>
+          <div className="landing-index-intro"><h2>{t("Explore a neighbourhood", "பகுதியைப் பற்றி அறியுங்கள்")}</h2><div className="landing-index-grid">{publishedLocations.map((item) => <article key={item.slug} className="landing-index-card"><h3>{item.heading[ta ? "ta" : "en"]}</h3><p>{item.overview[ta ? "ta" : "en"]}</p><Link href={`/areas/${item.slug}/`}>{t("Explore this area", "இந்தப் பகுதியைப் பாருங்கள்")}</Link></article>)}</div><p>{t("All listed neighbourhoods above remain available in the booking form, including areas without a dedicated guide.", "மேலே உள்ள அனைத்து பகுதிகளும், தனிப் பக்கம் இல்லாவிட்டாலும், முன்பதிவுப் படிவத்தில் உள்ளன.")}</p></div>
         </section>
       </div>
     </>

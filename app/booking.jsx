@@ -5,6 +5,7 @@ import { business, serviceAreas } from "./facts.mjs";
 import { availableWindows, deliverRequest, emailUrl, indiaNow, nextIndiaDate, symptoms, validateRequest, whatsappUrl } from "./booking-logic.mjs";
 import { useSite } from "./views";
 import { createBookingAttemptTracker, trackBookingOutcome, trackEvent } from "./analytics.mjs";
+import { bookingPreselection, machineTypes } from "./landing-booking.mjs";
 
 const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
@@ -21,11 +22,12 @@ export function Book({ embedded = false }) {
   attemptRef.current ||= createBookingAttemptTracker();
   const errorRef = useRef(null);
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search);
+    const selected = bookingPreselection(new URLSearchParams(window.location.search));
     setValues((old) => ({ ...old,
-      Area: areas.includes(query.get("area")) ? query.get("area") : old.Area,
-      Brand: [...brands, "Other"].includes(query.get("brand")) ? query.get("brand") : old.Brand,
-      Service: /^[0-5]$/.test(query.get("service") || "") ? query.get("service") : old.Service,
+      Area: selected.Area || old.Area,
+      Brand: selected.Brand || old.Brand,
+      Service: selected.Service || old.Service,
+      Machine: selected.Machine || old.Machine,
     }));
     const interval = setInterval(() => setClock(new Date()), 30000);
     return () => clearInterval(interval);
@@ -77,7 +79,7 @@ export function Book({ embedded = false }) {
       {field("Area", t("Neighbourhood *", "பகுதி *"), areas.map((a) => [a,a]))}
       {field("Brand", t("Brand *", "பிராண்ட் *"), [...brands,"Other"].map((b) => [b,b]))}
       {field("Service", t("Service *", "சேவை *"), [0,1,2,3,4,5].map((i) => [String(i),name(i)]))}
-      <div><label htmlFor="Machine">{t("Machine type", "மெஷின் வகை")}</label><select id="Machine" value={values.Machine} onChange={(e) => update("Machine",e.target.value)}><option value="">—</option>{["Front-load","Top-load","Semi-automatic","Washer-dryer"].map((v) => <option key={v}>{v}</option>)}</select></div>
+      <div><label htmlFor="Machine">{t("Machine type", "மெஷின் வகை")}</label><select id="Machine" value={values.Machine} onChange={(e) => update("Machine",e.target.value)}><option value="">—</option>{machineTypes.map((v) => <option key={v}>{v}</option>)}</select></div>
       <fieldset className="sm:col-span-2"><legend>{t("Symptoms (select any that apply)", "அறிகுறிகள் (பொருந்துவதைத் தேர்ந்தெடுக்கவும்)")}</legend><p className="text-sm">{t("Optional for cleaning and installation.", "சுத்தம் மற்றும் நிறுவலுக்கு விருப்பமானது.")}</p><div className="symptom-grid">{symptoms.map((s,i) => <label key={s} className="symptom"><input type="checkbox" checked={values.Symptoms.includes(s)} onChange={(e) => update("Symptoms",e.target.checked ? [...values.Symptoms,s] : values.Symptoms.filter((v) => v !== s))} />{t(s,["சுழலவில்லை","நீர் வெளியேறவில்லை","நீர் கசிவு","அதிக சத்தம் அல்லது அதிர்வு","நீர் நிரம்பவில்லை","இயங்கவில்லை","பிழைக் குறியீடு","துர்நாற்றம் அல்லது சுத்தம்","நிறுவல் அல்லது இடமாற்றம்","மற்றவை"][i])}</label>)}</div></fieldset>
       {values.Symptoms.includes("Error code") && <div><label htmlFor="ErrorCode">{t("Error code (optional)", "பிழைக் குறியீடு (விருப்பம்)")}</label><input id="ErrorCode" value={values.ErrorCode} onChange={(e) => update("ErrorCode",e.target.value)} /></div>}
       <div><label htmlFor="Model">{t("Model number (optional)", "மாடல் எண் (விருப்பம்)")}</label><input id="Model" value={values.Model} onChange={(e) => update("Model",e.target.value)} aria-describedby="model-hint" /><small id="model-hint">{t("Usually on a sticker near the door, lid or back panel.", "பொதுவாக கதவு, மூடி அல்லது பின்புற ஸ்டிக்கரில் இருக்கும்.")}</small></div>

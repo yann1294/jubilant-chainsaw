@@ -30,6 +30,8 @@ npm run test:export
 
 `npm run build` creates the static site in `out/`. The build output is generated and ignored by Git; rebuild it from the source before publishing. The Next.js configuration uses `output: "export"` and `trailingSlash: true`, so a static host should serve `out/` at the domain root and resolve routes such as `/book/` to their `index.html` files. No Next.js server is needed in production.
 
+The service index links to eight dedicated bilingual service guides. The area index links to published Sembakkam and Tambaram guides while keeping every supported neighbourhood directly bookable. Four proposed area guides remain unpublished drafts until distinct, verified local details are available. See the [service content guide](docs/service-content-guide.md), [location content guide](docs/location-content-guide.md) and [local SEO roadmap](docs/local-seo-roadmap.md).
+
 ## Pages
 
 | Route | Purpose |

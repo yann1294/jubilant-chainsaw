@@ -15,6 +15,11 @@ The site sends manual `page_view` events only after consent. `page_location` is 
 | `language_switch` | Language button clicked | `placement`, `language` (`en` or `ta`) |
 | `click_google_reviews` | Configured Google review link clicked | `placement` |
 | `click_google_business_profile` | Configured public profile link clicked | `placement` |
+| `view_service` | A dedicated service page becomes viewable after consent | `placement`, published `service_slug` |
+| `view_service_area` | A published area page becomes viewable after consent | `placement`, published `area_slug` |
+| `click_service_booking` | A service-page or service-index booking action is clicked | `placement`, published `service_slug` |
+| `click_area_booking` | An area-page booking action is clicked | `placement`, published `area_slug` |
+| `click_related_service` | A related service guide is opened | `placement`, published `service_slug` |
 
 Placements are fixed UI locations such as `hero`, `footer`, `contact`, `booking_form` and `mobile_bar`. No event receives names, phone numbers, email addresses, addresses, form contents, models, message bodies, booking references, raw errors or outbound URLs. Invalid values are dropped. Opening WhatsApp or an email draft is not counted as a confirmed booking. Mark `booking_request_accepted` as a GA4 key event only if provider acceptance is a useful business measure; `click_call` and `click_whatsapp` are optional micro-conversions, not confirmed jobs. Google [explains key events here](https://support.google.com/analytics/answer/13128484).
 
