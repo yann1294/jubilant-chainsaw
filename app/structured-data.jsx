@@ -21,7 +21,7 @@ export function globalGraph() {
         name: business.name, url: siteUrl(), image: assetUrl("/logo.png"), logo: assetUrl("/logo.png"),
         ...(googleBusinessUrl ? { sameAs: [googleBusinessUrl] } : {}),
         telephone: [`+91${business.phone}`, `+91${business.alternatePhone}`], email: business.email,
-        location: { "@type": "Place", name: business.base, address: { "@type": "PostalAddress", addressLocality: business.base, addressRegion: "Tamil Nadu", addressCountry: "IN" } },
+        address: { "@type": "PostalAddress", streetAddress: business.street, addressLocality: business.city, postalCode: business.postalCode, addressRegion: "Tamil Nadu", addressCountry: "IN" },
         areaServed: [business.region, ...serviceAreas].map((name) => ({ "@type": "Place", name })),
         openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "09:00", closes: "19:00" },
         currenciesAccepted: "INR",

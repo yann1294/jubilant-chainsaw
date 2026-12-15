@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Phone,
   MapPin,
+  Mail,
   Clock,
   ShieldCheck,
   BadgeCheck,
@@ -47,7 +48,7 @@ const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
 const rates = [
   String(business.inspectionFee),
   "350–550",
-  "800–1,500+",
+  business.majorLabour,
   "700–850",
   "900–1,100",
   "350–450",
@@ -176,10 +177,10 @@ export function Shell({ children }) {
               <Languages size={18} />
               {ta ? "English" : "தமிழ்"}
             </button>
-            <a className="btn dark desktop" href="/book/">
+            {path !== "/" && <a className="btn dark desktop" href="/book/">
               {book}
               <ArrowUpRight size={18} />
-            </a>
+            </a>}
             <button
               className="xl:hidden"
               aria-label={t("Toggle menu", "மெனுவைத் திறக்க அல்லது மூட")}
@@ -206,21 +207,30 @@ export function Shell({ children }) {
         <AnalyticsConsent open={prefsOpen} onClose={() => setPrefsOpen(false)} onOpen={() => setPrefsOpen(true)} t={t} />
       </Context.Provider>{" "}
       <footer>
-        <div className="wrap flex flex-wrap justify-between gap-6">
-          <b>Sri Vishnu Repair & Service</b>
-          <div>
-            {hours}
-            <br />
-            <a href={tel}>{business.phone}</a> ·{" "}
-            <a href={`tel:+91${business.alternatePhone}`}>{business.alternatePhone}</a>
+        <div className="wrap">
+          <div className="footer-grid">
+            <div>
+              <h2><MapPin size={19}/>{t("Address", "முகவரி")}</h2>
+              <address>{business.street}, {business.city} – {business.postalCode}</address>
+            </div>
+            <div>
+              <h2><Clock size={19}/>{t("Opening hours", "சேவை நேரம்")}</h2>
+              <p>{hours}</p>
+              <a href={business.whatsapp}>{t("Chat on WhatsApp", "WhatsApp உரையாடல்")} ↗</a>
+            </div>
+            <div>
+              <h2><Mail size={19}/>{t("Get in touch", "தொடர்பு")}</h2>
+              <a href={"mailto:" + mail}>{mail}</a>
+              <Link href="/contact/">{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</Link>
+              <GoogleLinks t={t} placement="footer" />
+            </div>
           </div>
-          <div>
-            <a href={"mailto:" + mail}>{mail}</a>
-            <br />
-            <a href={business.whatsapp}>WhatsApp · {business.phone}</a>
+          <div className="footer-base">
+            <Link href="/privacy/">{t("Privacy", "தனியுரிமை")}</Link>
+            <Link href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</Link>
+            <Link href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</Link>
+            <button type="button" onClick={() => setPrefsOpen(true)}>{t("Manage analytics preferences", "பகுப்பாய்வு விருப்பங்களை நிர்வகிக்க")}</button>
           </div>
-          <div className="footer-policies"><Link href="/contact/">{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</Link><a href="/privacy/">{t("Privacy", "தனியுரிமை")}</a><a href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</a><a href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</a></div>
-          <div className="footer-extras"><GoogleLinks t={t} placement="footer" /><button type="button" onClick={() => setPrefsOpen(true)}>{t("Manage analytics preferences", "பகுப்பாய்வு விருப்பங்களை நிர்வகிக்க")}</button></div>
         </div>
       </footer>
       <div className="mobile">{actions}</div>
@@ -353,29 +363,6 @@ export function Home() {
           ))}
         </div>
       </div>
-      <section className="wrap split">
-        <div>
-          <p className="section-eyebrow">{t("About us", "எங்களைப் பற்றி")}</p>
-          <h2>
-            {t(
-              "Local specialists in Sembakkam",
-              "செம்பாக்கத்தில் உங்கள் சேவை நிபுணர்கள்",
-            )}
-          </h2>
-        </div>
-        <div>
-          <Intro />
-          <div className="flex flex-wrap gap-3 mt-6">
-            <Link className="btn dark" href="/services/">
-              {t("Services & pricing", "சேவைகள் & விலை")}
-              <ArrowUpRight />
-            </Link>
-            <Link className="btn outline" href="/about/">
-              {t("About Sri Vishnu", "எங்களைப் பற்றி")}
-            </Link>
-          </div>
-        </div>
-      </section>
       <Faq asPage={false} />
       <div className="band">
         <Reviews asPage={false} />
@@ -406,7 +393,6 @@ export function About() {
     <>
       <section className="wrap split">
         <div>
-          <p className="section-eyebrow">{place}</p>
           <h1>{t("About Sri Vishnu", "ஸ்ரீ விஷ்ணு பற்றி")}</h1>
           <Intro />
           <a className="btn red mt-6 w-fit" href="/book/">
@@ -578,7 +564,7 @@ export function Services() {
                     )}
                 </p>
                 <strong className="flex justify-between mt-auto pt-5">
-                  ₹{rates[i]} {i > 0 && i < 3 ? t("labour", "கூலி") : ""}
+                  ₹{rates[i]} {i > 0 && i < 3 ? t("labor", "கூலி") : ""}
                   <ArrowUpRight className="accent" />
                 </strong>
               </a>
@@ -758,7 +744,7 @@ export function Faq({ asPage = true }) {
 }
 
 export function ContactPage() {
-  const { t, hours, book } = useContext(Context);
+  const { t, book } = useContext(Context);
   return (
     <section className="wrap contact-page">
       <p className="eyebrow">{business.name} · {business.base}, {business.region}</p>
@@ -787,9 +773,6 @@ export function ContactPage() {
         </div>
       </div>
       <div className="contact-details">
-        <h2>{t("Service area and hours", "சேவைப் பகுதி மற்றும் நேரம்")}</h2>
-        <p>{t("Based in Sembakkam, serving South Chennai.", "செம்பாக்கத்தை மையமாகக் கொண்டு தென் சென்னையில் சேவை வழங்குகிறோம்.")} <Link href="/areas/">{t("See service areas", "சேவைப் பகுதிகளைப் பார்க்கவும்")}</Link></p>
-        <p>{hours} ({business.timezone})</p>
         <p>{t("A requested visit time needs confirmation from us.", "நீங்கள் கோரும் வருகை நேரத்தை நாங்கள் உறுதிசெய்ய வேண்டும்.")}</p>
         <GoogleLinks t={t} placement="contact" />
         <Link className="btn red w-fit mt-5" href="/book/">{book}<ArrowUpRight size={18} /></Link>

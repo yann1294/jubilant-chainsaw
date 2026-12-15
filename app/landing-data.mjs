@@ -23,7 +23,7 @@ const serviceRows = [
 
 const prices = {
   0: pair("₹199 inspection; waived when repair proceeds. Repair labour and parts quoted separately.", "₹199 ஆய்வு; பழுதுபார்த்தால் தள்ளுபடி. கூலி, பாக விலை தனித்தனியாகக் கூறப்படும்."),
-  2: pair("Published major-work labour estimate: ₹800–1,500+. Parts and final quote depend on diagnosis.", "பெரிய பணிக்கான வெளியிடப்பட்ட கூலி மதிப்பீடு: ₹800–1,500+. பாகங்களும் இறுதி விலையும் ஆய்வைப் பொறுத்தது."),
+  2: pair(`Published major-work labour estimate: ₹${business.majorLabour}. Parts and final quote depend on diagnosis.`, `பெரிய பணிக்கான வெளியிடப்பட்ட கூலி மதிப்பீடு: ₹${business.majorLabour}. பாகங்களும் இறுதி விலையும் ஆய்வைப் பொறுத்தது.`),
   3: pair("Published descaling and drum-wash estimate: ₹700–850. Confirm scope and quote before work.", "உப்புக் கறை நீக்கம் மற்றும் டிரம் வாஷ் மதிப்பீடு: ₹700–850. பணிக்கு முன் வரம்பும் விலையும் உறுதிசெய்யப்படும்."),
   4: pair("Published deep-clean estimate: ₹900–1,100. Confirm scope and quote before work.", "ஆழமான சுத்தத்தின் மதிப்பீடு: ₹900–1,100. பணிக்கு முன் வரம்பும் விலையும் உறுதிசெய்யப்படும்."),
   5: pair("Published installation and rat-mesh rate-card range: ₹350–450. Shifting scope needs a separate quote.", "நிறுவல் மற்றும் எலி வலைக்கான வெளியிடப்பட்ட விலை வரம்பு: ₹350–450. இடமாற்றப் பணிக்கு தனியாக விலை கேட்கவும்."),

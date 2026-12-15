@@ -35,3 +35,17 @@ test("FormSubmit acceptance, rejection, malformed and timeout", async () => {
   assert.equal(await deliverRequest(request, async () => ({ok:true,json:async()=>{throw Error("bad json")}})), "uncertain");
   assert.equal(await deliverRequest(request, (_url, options) => new Promise((_resolve,reject) => options.signal.addEventListener("abort", () => reject(Error("timeout")))), 5), "uncertain");
 });
+
+test("both booking channels use the published company destinations", async () => {
+  const { request } = validateRequest(input, now);
+  const email = "info@srivishnuwasherpro.in";
+  assert.equal(new URL(emailUrl(request)).pathname, email);
+  assert.equal(new URL(whatsappUrl(request)).pathname, "/918124302848");
+  let target;
+  const outcome = await deliverRequest(request, async (url) => {
+    target = url;
+    return { ok: true, json: async () => ({ success: true }) };
+  });
+  assert.equal(target, "https://formsubmit.co/ajax/" + email);
+  assert.equal(outcome, "accepted");
+});
