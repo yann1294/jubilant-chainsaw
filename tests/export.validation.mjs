@@ -37,6 +37,7 @@ test("all public routes export unique metadata, valid JSON-LD and internal links
     assert.equal(tag(html, /<meta name="twitter:card" content="([^"]+)"/), "summary_large_image");
     assert.match(html, /lang="en"/);
     assert.match(html, /தமிழ்/);
+    assert.doesNotMatch(html, /<script[^>]+src="https:\/\/www\.googletagmanager\.com\/gtag\/js/, `${route}: GA must wait for consent`);
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)];
     assert.ok(scripts.length >= 2, route);
     const graphs = scripts.map((match) => JSON.parse(match[1]));

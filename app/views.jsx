@@ -31,9 +31,14 @@ import {
   CircleDot as Bubble,
   RotateCw,
   Sun,
+  Star,
+  ExternalLink,
 } from "lucide-react";
 import data from "./data.json";
 import { business, serviceAreas } from "./facts.mjs";
+import { googleBusinessUrl, googleReviewUrl } from "./google-config.mjs";
+import { AnalyticsConsent } from "./analytics-consent";
+import { trackEvent } from "./analytics.mjs";
 export { Book } from "./booking";
 const areas = serviceAreas;
 const brands = "LG Samsung IFB Bosch Siemens Whirlpool Haier".split(" ");
@@ -69,10 +74,18 @@ function Chat() {
 }
 const Context = createContext(null);
 export const useSite = () => useContext(Context);
+function GoogleLinks({ t, placement }) {
+  if (!googleBusinessUrl && !googleReviewUrl) return null;
+  return <div className="google-links" data-analytics-placement={placement}>
+    {googleBusinessUrl && <a href={googleBusinessUrl} target="_blank" rel="noopener noreferrer external" data-analytics-event="click_google_business_profile"><MapPin size={18} aria-hidden="true" />{t("View us on Google", "Google-இல் எங்களைப் பாருங்கள்")}<ExternalLink size={16} aria-hidden="true" /></a>}
+    {googleReviewUrl && <a href={googleReviewUrl} target="_blank" rel="noopener noreferrer external" data-analytics-event="click_google_reviews"><Star size={18} aria-hidden="true" />{t("Leave a Google review", "Google-இல் மதிப்புரை எழுதுங்கள்")}<ExternalLink size={16} aria-hidden="true" /></a>}
+  </div>;
+}
 export function Shell({ children }) {
   const path = usePathname();
   const [ta, T] = useState(false),
-    [menu, M] = useState(false);
+    [menu, M] = useState(false),
+    [prefsOpen, setPrefsOpen] = useState(false);
   useEffect(() => {
     try {
       T(localStorage.getItem("sv-lang") === "ta");
@@ -150,6 +163,7 @@ export function Shell({ children }) {
               type="button"
               aria-label={ta ? "Switch to English" : "தமிழுக்கு மாற்று"}
               onClick={() => {
+                trackEvent("language_switch", { language: ta ? "en" : "ta", placement: "header" });
                 T(!ta);
                 try {
                   localStorage.setItem("sv-lang", ta ? "en" : "ta");
@@ -187,6 +201,7 @@ export function Shell({ children }) {
       </header>
       <Context.Provider value={{ ta, t, k, name, place, hours, book, actions }}>
         <main>{children}</main>
+        <AnalyticsConsent open={prefsOpen} onClose={() => setPrefsOpen(false)} onOpen={() => setPrefsOpen(true)} t={t} />
       </Context.Provider>{" "}
       <footer>
         <div className="wrap flex flex-wrap justify-between gap-6">
@@ -203,6 +218,7 @@ export function Shell({ children }) {
             <a href={business.whatsapp}>WhatsApp · {business.phone}</a>
           </div>
           <div className="footer-policies"><Link href="/contact/">{t("Contact us", "எங்களைத் தொடர்புகொள்ள")}</Link><a href="/privacy/">{t("Privacy", "தனியுரிமை")}</a><a href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</a><a href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</a></div>
+          <div className="footer-extras"><GoogleLinks t={t} placement="footer" /><button type="button" onClick={() => setPrefsOpen(true)}>{t("Manage analytics preferences", "பகுப்பாய்வு விருப்பங்களை நிர்வகிக்க")}</button></div>
         </div>
       </footer>
       <div className="mobile">{actions}</div>
@@ -276,7 +292,7 @@ export function Home() {
             fetchPriority="high"
             alt="Technician inspecting a front-load washing machine"
           />
-          <a href="/book/?service=0" className="offer">
+          <a href="/book/?service=0" className="offer" onClick={() => trackEvent("select_service", { service_index: 0, placement: "hero" })}>
             <div className="icon">
               <Tag />
             </div>
@@ -493,7 +509,7 @@ export function Brands() {
                 Plus,
               ][i];
               return (
-                <a key={b} href={"/book/?brand=" + b} className="maker">
+                <a key={b} href={"/book/?brand=" + b} className="maker" onClick={() => trackEvent("select_brand", { brand: b, placement: "brand_card" })}>
                   <span>
                     <Icon />
                     <ArrowUpRight size={16} />
@@ -546,7 +562,7 @@ export function Services() {
         <div className="cards">
           {[Search, Wrench, Settings, Droplets, Sparkles, WashingMachine].map(
             (Icon, i) => (
-              <a key={i} href={"/book/?service=" + i} className="card">
+              <a key={i} href={"/book/?service=" + i} className="card" onClick={() => trackEvent("select_service", { service_index: i, placement: "service_card" })}>
                 <Icon className="accent" />
                 <h3>{name(i)}</h3>
                 <p>
@@ -592,6 +608,7 @@ export function Areas() {
                 className="chip"
                 key={a}
                 href={"/book/?area=" + encodeURIComponent(a)}
+                onClick={() => trackEvent("select_area", { area: a, placement: "area_chip" })}
               >
                 {a}
               </a>
@@ -666,6 +683,7 @@ export function Reviews({ asPage = true }) {
         )}
       </section>
       {asPage && <div className="wrap pb-12">
+        <GoogleLinks t={t} placement="reviews" />
         <Link className="btn red w-fit" href="/book/">
           {book}
           <ArrowUpRight />
@@ -767,6 +785,7 @@ export function ContactPage() {
         <p>{t("Based in Sembakkam, serving South Chennai.", "செம்பாக்கத்தை மையமாகக் கொண்டு தென் சென்னையில் சேவை வழங்குகிறோம்.")} <Link href="/areas/">{t("See service areas", "சேவைப் பகுதிகளைப் பார்க்கவும்")}</Link></p>
         <p>{hours} ({business.timezone})</p>
         <p>{t("A requested visit time needs confirmation from us.", "நீங்கள் கோரும் வருகை நேரத்தை நாங்கள் உறுதிசெய்ய வேண்டும்.")}</p>
+        <GoogleLinks t={t} placement="contact" />
         <Link className="btn red w-fit mt-5" href="/book/">{book}<ArrowUpRight size={18} /></Link>
       </div>
     </section>

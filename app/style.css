@@ -432,6 +432,24 @@ main {
 .contact-cards h2, .contact-details h2 { font-size: clamp(25px, 2.3vw, 34px); margin: 0 0 14px; }
 .contact-cards a, .contact-details a:not(.btn) { color: var(--red); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .contact-details { margin-top: 42px; border-top: 1px solid var(--line); padding-top: 36px; }
+.google-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.google-links a { display: inline-flex; align-items: center; gap: 7px; color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.google-links svg { flex: none; }
+.footer-extras { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.footer-extras .google-links { flex-direction: column; margin: 0; gap: 7px; }
+.footer-extras .google-links a { color: white; }
+.footer-extras button { text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.consent-panel { position: fixed; z-index: 30; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(94vw, 700px); max-height: min(80vh, 720px); overflow-y: auto; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: 0 12px 40px #0003; }
+.consent-panel p { margin: 0 0 14px; }
+.consent-panel h2 { font-size: 26px; margin: 0 0 12px; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.consent-actions .btn { flex: 1 1 170px; padding: 12px 14px; }
+.consent-close { position: absolute; right: 14px; top: 10px; width: 36px; height: 36px; font-size: 28px; line-height: 1; }
+.consent-preferences { bottom: max(18px, env(safe-area-inset-bottom)); }
+@media (max-width: 640px) {
+  .consent-banner, .consent-preferences { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .consent-actions .btn { flex-basis: 100%; }
+}
 .booking-home { background: #fff; }
 .review-slider { max-width: 900px; margin: 30px auto 0; touch-action: pan-y; }
 .review-slide { min-height: 290px; }
