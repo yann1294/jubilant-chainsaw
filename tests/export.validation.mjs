@@ -7,6 +7,7 @@ import sitemap from "../app/sitemap.js";
 import robots from "../app/robots.js";
 import { landingRoutes, publishedServices, publishedLocations, locationPages } from "../app/landing-data.mjs";
 import { landingMetadata, landingGraph } from "../app/landing-seo.mjs";
+import { business, serviceAreas } from "../app/facts.mjs";
 
 const out = new URL("../out/", import.meta.url);
 const file = (path) => readFileSync(new URL(path, out), "utf8");
@@ -110,4 +111,29 @@ test("custom 404 and sharing assets are exported", () => {
   assert.match(html, /We could not find that page/);
   assert.match(file("../app/not-found.jsx"), /பக்கத்தைக்/);
   for (const name of ["og-image.jpg", "favicon.ico", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]) assert.ok(existsSync(new URL(name, out)), name);
+});
+
+test("navigation and informational pages keep the requested content and contact actions", () => {
+  for (const route of [...publicRoutes, ...landingRoutes]) {
+    const html = file(route === "/" ? "index.html" : `${route.slice(1)}index.html`);
+    const header = html.match(/<header>([\s\S]*?)<\/header>/)?.[1] || "";
+    assert.ok(header.includes("/logo.png"), route);
+    assert.doesNotMatch(header, /href="\/book\//, `${route}: header booking link`);
+  }
+  const main = (path) => file(path).match(/<main>([\s\S]*?)<\/main>/)?.[1] || "";
+  const home = main("index.html");
+  assert.match(home, /href="#book"/);
+  assert.match(home, /href="\/areas\/sembakkam\/"/);
+  assert.match(home, /href="\/areas\/tambaram\/"/);
+  const about = main("about/index.html");
+  assert.deepEqual([...about.matchAll(/<h[12][^>]*>([^<]+)<\/h[12]>/g)].map((match) => match[1]), ["About Sri Vishnu", "What to expect"]);
+  assert.doesNotMatch(about, /href="\/book\/|class="trust|landing-index-intro/);
+  const areas = main("areas/index.html");
+  assert.match(areas, /South Chennai Service Coverage/);
+  assert.equal([...areas.matchAll(/class="chip"/g)].length, serviceAreas.length);
+  assert.doesNotMatch(areas, /Explore a neighbourhood|landing-index-grid/);
+  const contact = main("contact/index.html");
+  for (const heading of ["Call us", "WhatsApp", "Email us"]) assert.match(contact, new RegExp(`<h2>${heading}</h2>`));
+  for (const value of [business.phone, business.alternatePhone, business.email]) assert.ok(contact.includes(value));
+  assert.doesNotMatch(contact, /A requested visit time needs confirmation from us|href="\/book\/|contact-details/);
 });

@@ -40,7 +40,7 @@ import { business, serviceAreas } from "./facts.mjs";
 import { googleBusinessUrl, googleReviewUrl } from "./google-config.mjs";
 import { AnalyticsConsent } from "./analytics-consent";
 import { trackEvent } from "./analytics.mjs";
-import { publishedServices, publishedLocations } from "./landing-data.mjs";
+import { publishedServices } from "./landing-data.mjs";
 import { bookingUrl } from "./landing-booking.mjs";
 export { Book } from "./booking";
 const areas = serviceAreas;
@@ -152,15 +152,15 @@ export function Shell({ children }) {
   return (
     <>
       <header>
-        <div className="wrap flex items-center justify-between gap-3">
+        <div className="wrap header-row flex items-center justify-between gap-3">
           <a href="/" className="flex items-center gap-2">
             <img width="56" height="56" src="/logo.png" alt="" />
             <strong className="brand">
               Sri Vishnu<small>REPAIR & SERVICE</small>
             </strong>
           </a>
-          <nav aria-label="Primary navigation" className="hidden xl:flex gap-7">{links}</nav>
-          <div className="flex items-center gap-5">
+          <nav aria-label="Primary navigation" className="hidden xl:flex gap-6">{links}</nav>
+          <div className="flex items-center gap-3">
             <button
               className="flex items-center gap-2"
               type="button"
@@ -177,10 +177,6 @@ export function Shell({ children }) {
               <Languages size={18} />
               {ta ? "English" : "தமிழ்"}
             </button>
-            {path !== "/" && <a className="btn dark desktop" href="/book/">
-              {book}
-              <ArrowUpRight size={18} />
-            </a>}
             <button
               className="xl:hidden"
               aria-label={t("Toggle menu", "மெனுவைத் திறக்க அல்லது மூட")}
@@ -196,9 +192,6 @@ export function Shell({ children }) {
         {menu && (
           <nav id="mobile-navigation" aria-label="Mobile navigation" className="wrap grid gap-4 py-5 xl:hidden">
             {links}
-            <a href="/book/" onClick={() => M(false)}>
-              {book}
-            </a>
           </nav>
         )}
       </header>
@@ -229,7 +222,7 @@ export function Shell({ children }) {
             <Link href="/privacy/">{t("Privacy", "தனியுரிமை")}</Link>
             <Link href="/warranty/">{t("Warranty", "உத்தரவாதம்")}</Link>
             <Link href="/service-terms/">{t("Service terms", "சேவை விதிமுறைகள்")}</Link>
-            <button type="button" onClick={() => setPrefsOpen(true)}>{t("Manage analytics preferences", "பகுப்பாய்வு விருப்பங்களை நிர்வகிக்க")}</button>
+            <button type="button" data-consent-footer onClick={() => setPrefsOpen(true)}>{t("Manage analytics preferences", "பகுப்பாய்வு விருப்பங்களை நிர்வகிக்க")}</button>
           </div>
         </div>
       </footer>
@@ -278,6 +271,7 @@ export function Home() {
               "தென் சென்னை முழுவதும் ஃப்ரண்ட் லோட், டாப் லோட் மற்றும் செமி ஆட்டோமேட்டிக் மெஷின்களுக்கு வீட்டிலேயே சேவை.",
             )}
           </p>
+          <p className="hero-area-links">{t("Service in", "சேவை பகுதிகள்:")} <Link href="/areas/sembakkam/">{t("Sembakkam", "செம்பாக்கம்")}</Link> · <Link href="/areas/tambaram/">{t("Tambaram", "தாம்பரம்")}</Link></p>
           <div className="flex flex-wrap gap-3 mt-7">
             {actions}
             <a className="btn dark" href="#book">
@@ -387,18 +381,14 @@ export function Intro() {
 }
 
 export function About() {
-  const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
+  const { t } = useContext(Context);
 
   return (
     <>
-      <section className="wrap split">
+      <section className="wrap split about-content">
         <div>
           <h1>{t("About Sri Vishnu", "ஸ்ரீ விஷ்ணு பற்றி")}</h1>
           <Intro />
-          <a className="btn red mt-6 w-fit" href="/book/">
-            {book}
-            <ArrowUpRight />
-          </a>
         </div>
         <div className="card">
           <h2>{t("What to expect", "சேவை நடைமுறை")}</h2>
@@ -419,53 +409,8 @@ export function About() {
               {v}
             </p>
           ))}
-          <Link href="/areas/" className="underline mt-4">
-            {t("Check service areas", "சேவைப் பகுதிகள்")}
-          </Link>
         </div>
-      </section>{" "}
-      <div className="band">
-        <div className="wrap grid grid-cols-2 lg:grid-cols-4">
-          {[ShieldCheck, BadgeCheck, ReceiptText, Timer].map((Icon, i) => (
-            <div className="trust" key={i}>
-              <Icon />
-              <div>
-                {t(
-                  [
-                    `${business.warrantyYears}-year warranty`,
-                    "Replacement parts",
-                    "Upfront quotes",
-                    "Visit by confirmation",
-                  ][i],
-                  [
-                    "ஓராண்டு உத்தரவாதம்",
-                    "மாற்றுப் பாகங்கள்",
-                    "முன்கூட்டிய விலை",
-                    "உறுதிசெய்த வருகை",
-                  ][i],
-                )}
-                <small>
-                  {t(
-                    [
-                      "On replaced parts",
-                      "Matched to your model",
-                      "Before work begins",
-                      "Time confirmed with you",
-                    ][i],
-                    [
-                      "மாற்றிய பாகங்களுக்கு",
-                      "மாடலுக்கு ஏற்ப",
-                      "பணி தொடங்கும் முன்",
-                      "நேரம் உறுதிசெய்யப்படும்",
-                    ][i],
-                  )}
-                </small>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <section className="wrap landing-index-intro"><h2>{t("Explore repairs and local service", "பழுதுபார்ப்பு மற்றும் பகுதி சேவைகளைப் பாருங்கள்")}</h2><p>{t("Find the right service, then choose your neighbourhood before requesting a visit.", "சரியான சேவையைப் பார்த்து, வருகை கோருவதற்கு முன் உங்கள் பகுதியைத் தேர்ந்தெடுக்கவும்.")}</p><div className="landing-actions"><Link className="btn dark" href="/services/">{t("View service details", "சேவை விவரங்களைப் பார்க்கவும்")}</Link><Link className="btn outline" href="/areas/">{t("Explore a neighbourhood", "பகுதியைப் பாருங்கள்")}</Link></div></section>
+      </section>
     </>
   );
 }
@@ -579,7 +524,7 @@ export function Services() {
 }
 
 export function Areas() {
-  const { ta, t, k, name, place, hours, book, actions } = useContext(Context);
+  const { t, k } = useContext(Context);
 
   return (
     <>
@@ -605,7 +550,6 @@ export function Areas() {
               </a>
             ))}
           </div>
-          <div className="landing-index-intro"><h2>{t("Explore a neighbourhood", "பகுதியைப் பற்றி அறியுங்கள்")}</h2><div className="landing-index-grid">{publishedLocations.map((item) => <article key={item.slug} className="landing-index-card"><h3>{item.heading[ta ? "ta" : "en"]}</h3><p>{item.overview[ta ? "ta" : "en"]}</p><Link href={`/areas/${item.slug}/`}>{t("Explore this area", "இந்தப் பகுதியைப் பாருங்கள்")}</Link></article>)}</div><p>{t("All listed neighbourhoods above remain available in the booking form, including areas without a dedicated guide.", "மேலே உள்ள அனைத்து பகுதிகளும், தனிப் பக்கம் இல்லாவிட்டாலும், முன்பதிவுப் படிவத்தில் உள்ளன.")}</p></div>
         </section>
       </div>
     </>
@@ -744,7 +688,7 @@ export function Faq({ asPage = true }) {
 }
 
 export function ContactPage() {
-  const { t, book } = useContext(Context);
+  const { t } = useContext(Context);
   return (
     <section className="wrap contact-page">
       <p className="eyebrow">{business.name} · {business.base}, {business.region}</p>
@@ -772,11 +716,7 @@ export function ContactPage() {
           <a href={`mailto:${business.email}`}>{business.email}</a>
         </div>
       </div>
-      <div className="contact-details">
-        <p>{t("A requested visit time needs confirmation from us.", "நீங்கள் கோரும் வருகை நேரத்தை நாங்கள் உறுதிசெய்ய வேண்டும்.")}</p>
-        <GoogleLinks t={t} placement="contact" />
-        <Link className="btn red w-fit mt-5" href="/book/">{book}<ArrowUpRight size={18} /></Link>
-      </div>
+      <GoogleLinks t={t} placement="contact" />
     </section>
   );
 }
